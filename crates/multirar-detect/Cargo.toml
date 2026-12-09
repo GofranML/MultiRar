@@ -1,0 +1,12 @@
+[package]
+name = "multirar-detect"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+thiserror.workspace = true
+serde.workspace = true
+zip.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

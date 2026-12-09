@@ -1,0 +1,353 @@
+{
+  "hardware_cpu": "12th Gen Intel(R) Core(TM) i5-12450H",
+  "logical_cores": 12,
+  "total_ram_bytes": 25392852992,
+  "winrar_version": "RAR 7.23 x64",
+  "sevenzip_version": "7-Zip 24.09",
+  "compression_results": [
+    {
+      "dataset": "Text Logs (~2.3 MB)",
+      "archiver": "Multi Rar GFN (Zstd Balanced)",
+      "original_bytes": 2218056,
+      "compressed_bytes": 118385,
+      "ratio_percent": 5.33733142896302,
+      "compress_ms": 654,
+      "extract_ms": 26,
+      "notes": "Solid=false, Dedup=true"
+    },
+    {
+      "dataset": "Text Logs (~2.3 MB)",
+      "archiver": "Multi Rar GFN (Ultra LZMA2 Solid)",
+      "original_bytes": 2218056,
+      "compressed_bytes": 36171,
+      "ratio_percent": 1.6307523344766768,
+      "compress_ms": 459,
+      "extract_ms": 42,
+      "notes": "Solid=true, Dedup=true"
+    },
+    {
+      "dataset": "Text Logs (~2.3 MB)",
+      "archiver": "Multi Rar GFN (Encrypted XChaCha20+Argon2id)",
+      "original_bytes": 2218056,
+      "compressed_bytes": 118481,
+      "ratio_percent": 5.341659543311801,
+      "compress_ms": 131,
+      "extract_ms": 247,
+      "notes": "Includes 64 MiB Argon2id KDF overhead"
+    },
+    {
+      "dataset": "Text Logs (~2.3 MB)",
+      "archiver": "ZIP (Standard)",
+      "original_bytes": 2218056,
+      "compressed_bytes": 119357,
+      "ratio_percent": 5.3811535867444285,
+      "compress_ms": 19,
+      "extract_ms": 28,
+      "notes": "Per-file framing"
+    },
+    {
+      "dataset": "Text Logs (~2.3 MB)",
+      "archiver": "WinRAR 7.23 x64 (RAR5 -m5 -s)",
+      "original_bytes": 2218056,
+      "compressed_bytes": 63636,
+      "ratio_percent": 2.8689987989482684,
+      "compress_ms": 138,
+      "extract_ms": 51,
+      "notes": "Host C:\\Program Files\\WinRAR\\Rar.exe"
+    },
+    {
+      "dataset": "Text Logs (~2.3 MB)",
+      "archiver": "7-Zip 24.09 (7za -mx=9)",
+      "original_bytes": 2218056,
+      "compressed_bytes": 47195,
+      "ratio_percent": 2.1277641321950393,
+      "compress_ms": 675,
+      "extract_ms": 24,
+      "notes": "Standalone 7za.exe"
+    },
+    {
+      "dataset": "Source Code Folder (40 Rust files)",
+      "archiver": "Multi Rar GFN (Zstd Balanced)",
+      "original_bytes": 336700,
+      "compressed_bytes": 14167,
+      "ratio_percent": 4.207603207603207,
+      "compress_ms": 76,
+      "extract_ms": 179,
+      "notes": "Solid=false, Dedup=true"
+    },
+    {
+      "dataset": "Source Code Folder (40 Rust files)",
+      "archiver": "Multi Rar GFN (Ultra LZMA2 Solid)",
+      "original_bytes": 336700,
+      "compressed_bytes": 3925,
+      "ratio_percent": 1.1657261657261657,
+      "compress_ms": 45,
+      "extract_ms": 142,
+      "notes": "Solid=true, Dedup=true"
+    },
+    {
+      "dataset": "Source Code Folder (40 Rust files)",
+      "archiver": "Multi Rar GFN (Encrypted XChaCha20+Argon2id)",
+      "original_bytes": 336700,
+      "compressed_bytes": 14858,
+      "ratio_percent": 4.412830412830413,
+      "compress_ms": 188,
+      "extract_ms": 442,
+      "notes": "Includes 64 MiB Argon2id KDF overhead"
+    },
+    {
+      "dataset": "Source Code Folder (40 Rust files)",
+      "archiver": "ZIP (Standard)",
+      "original_bytes": 336700,
+      "compressed_bytes": 12424,
+      "ratio_percent": 3.68993168993169,
+      "compress_ms": 35,
+      "extract_ms": 38,
+      "notes": "Per-file framing"
+    },
+    {
+      "dataset": "Source Code Folder (40 Rust files)",
+      "archiver": "WinRAR 7.23 x64 (RAR5 -m5 -s)",
+      "original_bytes": 336700,
+      "compressed_bytes": 67314,
+      "ratio_percent": 19.992277992277995,
+      "compress_ms": 133,
+      "extract_ms": 58,
+      "notes": "Host C:\\Program Files\\WinRAR\\Rar.exe"
+    },
+    {
+      "dataset": "Source Code Folder (40 Rust files)",
+      "archiver": "7-Zip 24.09 (7za -mx=9)",
+      "original_bytes": 336700,
+      "compressed_bytes": 48236,
+      "ratio_percent": 14.326106326106325,
+      "compress_ms": 24,
+      "extract_ms": 52,
+      "notes": "Standalone 7za.exe"
+    },
+    {
+      "dataset": "SQLite Database (5000 rows)",
+      "archiver": "Multi Rar GFN (Zstd Balanced)",
+      "original_bytes": 241664,
+      "compressed_bytes": 33711,
+      "ratio_percent": 13.949533236228815,
+      "compress_ms": 9,
+      "extract_ms": 9,
+      "notes": "Solid=false, Dedup=true"
+    },
+    {
+      "dataset": "SQLite Database (5000 rows)",
+      "archiver": "Multi Rar GFN (Ultra LZMA2 Solid)",
+      "original_bytes": 241664,
+      "compressed_bytes": 20115,
+      "ratio_percent": 8.323540121822035,
+      "compress_ms": 81,
+      "extract_ms": 14,
+      "notes": "Solid=true, Dedup=true"
+    },
+    {
+      "dataset": "SQLite Database (5000 rows)",
+      "archiver": "Multi Rar GFN (Encrypted XChaCha20+Argon2id)",
+      "original_bytes": 241664,
+      "compressed_bytes": 33776,
+      "ratio_percent": 13.976430084745765,
+      "compress_ms": 121,
+      "extract_ms": 237,
+      "notes": "Includes 64 MiB Argon2id KDF overhead"
+    },
+    {
+      "dataset": "SQLite Database (5000 rows)",
+      "archiver": "ZIP (Standard)",
+      "original_bytes": 241664,
+      "compressed_bytes": 33027,
+      "ratio_percent": 13.66649563029661,
+      "compress_ms": 10,
+      "extract_ms": 16,
+      "notes": "Per-file framing"
+    },
+    {
+      "dataset": "SQLite Database (5000 rows)",
+      "archiver": "WinRAR 7.23 x64 (RAR5 -m5 -s)",
+      "original_bytes": 241664,
+      "compressed_bytes": 94884,
+      "ratio_percent": 39.262778072033896,
+      "compress_ms": 122,
+      "extract_ms": 86,
+      "notes": "Host C:\\Program Files\\WinRAR\\Rar.exe"
+    },
+    {
+      "dataset": "SQLite Database (5000 rows)",
+      "archiver": "7-Zip 24.09 (7za -mx=9)",
+      "original_bytes": 241664,
+      "compressed_bytes": 66883,
+      "ratio_percent": 27.676029528601692,
+      "compress_ms": 57,
+      "extract_ms": 40,
+      "notes": "Standalone 7za.exe"
+    },
+    {
+      "dataset": "PNG Image (1024x1024)",
+      "archiver": "Multi Rar GFN (Zstd Balanced)",
+      "original_bytes": 1231795,
+      "compressed_bytes": 3540,
+      "ratio_percent": 0.28738548216221044,
+      "compress_ms": 10,
+      "extract_ms": 10,
+      "notes": "Solid=false, Dedup=true"
+    },
+    {
+      "dataset": "PNG Image (1024x1024)",
+      "archiver": "Multi Rar GFN (Ultra LZMA2 Solid)",
+      "original_bytes": 1231795,
+      "compressed_bytes": 4081,
+      "ratio_percent": 0.33130512788248045,
+      "compress_ms": 89,
+      "extract_ms": 22,
+      "notes": "Solid=true, Dedup=true"
+    },
+    {
+      "dataset": "PNG Image (1024x1024)",
+      "archiver": "Multi Rar GFN (Encrypted XChaCha20+Argon2id)",
+      "original_bytes": 1231795,
+      "compressed_bytes": 3620,
+      "ratio_percent": 0.293880069329718,
+      "compress_ms": 127,
+      "extract_ms": 241,
+      "notes": "Includes 64 MiB Argon2id KDF overhead"
+    },
+    {
+      "dataset": "PNG Image (1024x1024)",
+      "archiver": "ZIP (Standard)",
+      "original_bytes": 1231795,
+      "compressed_bytes": 2142,
+      "ratio_percent": 0.17389257141001546,
+      "compress_ms": 9,
+      "extract_ms": 19,
+      "notes": "Per-file framing"
+    },
+    {
+      "dataset": "PNG Image (1024x1024)",
+      "archiver": "WinRAR 7.23 x64 (RAR5 -m5 -s)",
+      "original_bytes": 1231795,
+      "compressed_bytes": 96872,
+      "ratio_percent": 7.86429560113493,
+      "compress_ms": 128,
+      "extract_ms": 86,
+      "notes": "Host C:\\Program Files\\WinRAR\\Rar.exe"
+    },
+    {
+      "dataset": "PNG Image (1024x1024)",
+      "archiver": "7-Zip 24.09 (7za -mx=9)",
+      "original_bytes": 1231795,
+      "compressed_bytes": 69328,
+      "ratio_percent": 5.628209239362069,
+      "compress_ms": 45,
+      "extract_ms": 55,
+      "notes": "Standalone 7za.exe"
+    },
+    {
+      "dataset": "Mixed Folder (Text+DB+PNG)",
+      "archiver": "Multi Rar GFN (Zstd Balanced)",
+      "original_bytes": 3691515,
+      "compressed_bytes": 154492,
+      "ratio_percent": 4.185056812717813,
+      "compress_ms": 44,
+      "extract_ms": 25,
+      "notes": "Solid=false, Dedup=true"
+    },
+    {
+      "dataset": "Mixed Folder (Text+DB+PNG)",
+      "archiver": "Multi Rar GFN (Ultra LZMA2 Solid)",
+      "original_bytes": 3691515,
+      "compressed_bytes": 58023,
+      "ratio_percent": 1.5717936944587791,
+      "compress_ms": 694,
+      "extract_ms": 49,
+      "notes": "Solid=true, Dedup=true"
+    },
+    {
+      "dataset": "Mixed Folder (Text+DB+PNG)",
+      "archiver": "Multi Rar GFN (Encrypted XChaCha20+Argon2id)",
+      "original_bytes": 3691515,
+      "compressed_bytes": 154634,
+      "ratio_percent": 4.188903471880786,
+      "compress_ms": 144,
+      "extract_ms": 262,
+      "notes": "Includes 64 MiB Argon2id KDF overhead"
+    },
+    {
+      "dataset": "Mixed Folder (Text+DB+PNG)",
+      "archiver": "ZIP (Standard)",
+      "original_bytes": 3691515,
+      "compressed_bytes": 154546,
+      "ratio_percent": 4.186519626765704,
+      "compress_ms": 43,
+      "extract_ms": 23,
+      "notes": "Per-file framing"
+    },
+    {
+      "dataset": "Mixed Folder (Text+DB+PNG)",
+      "archiver": "WinRAR 7.23 x64 (RAR5 -m5 -s)",
+      "original_bytes": 3691515,
+      "compressed_bytes": 98706,
+      "ratio_percent": 2.673861544650367,
+      "compress_ms": 206,
+      "extract_ms": 95,
+      "notes": "Host C:\\Program Files\\WinRAR\\Rar.exe"
+    },
+    {
+      "dataset": "Mixed Folder (Text+DB+PNG)",
+      "archiver": "7-Zip 24.09 (7za -mx=9)",
+      "original_bytes": 3691515,
+      "compressed_bytes": 137581,
+      "ratio_percent": 3.7269522133866446,
+      "compress_ms": 639,
+      "extract_ms": 58,
+      "notes": "Standalone 7za.exe"
+    }
+  ],
+  "flow_experiments": [
+    {
+      "sample_name": "Text Logs (2.3 MB)",
+      "original_bytes": 262144,
+      "raw_zstd_bytes": 13900,
+      "delta_zstd_bytes": 20165,
+      "flow_1d_zstd_bytes": 23629,
+      "flow_2d_zstd_bytes": 38898,
+      "raw_entropy_bpb": 5.069904476247261,
+      "flow_1d_entropy_bpb": 5.839103989677118,
+      "flow_1d_roundtrip_exact": true,
+      "flow_2d_roundtrip_exact": true,
+      "flow_forward_ms": 0.4029,
+      "recommendation": "Raw Zstd outperformed Flow transforms on this data (text/high-entropy)"
+    },
+    {
+      "sample_name": "Smooth 2D Scalar Field (64 KB)",
+      "original_bytes": 65536,
+      "raw_zstd_bytes": 1289,
+      "delta_zstd_bytes": 28,
+      "flow_1d_zstd_bytes": 664,
+      "flow_2d_zstd_bytes": 726,
+      "raw_entropy_bpb": 8.0,
+      "flow_1d_entropy_bpb": 0.16912932151914795,
+      "flow_1d_roundtrip_exact": true,
+      "flow_2d_roundtrip_exact": true,
+      "flow_forward_ms": 0.0993,
+      "recommendation": "Simple Delta matched or outperformed Flow1D on this corpus"
+    },
+    {
+      "sample_name": "16-bit Audio Waveform (64 KB)",
+      "original_bytes": 65536,
+      "raw_zstd_bytes": 43016,
+      "delta_zstd_bytes": 47632,
+      "flow_1d_zstd_bytes": 48103,
+      "flow_2d_zstd_bytes": 54631,
+      "raw_entropy_bpb": 7.586716398487836,
+      "flow_1d_entropy_bpb": 7.993108859577718,
+      "flow_1d_roundtrip_exact": true,
+      "flow_2d_roundtrip_exact": true,
+      "flow_forward_ms": 0.1643,
+      "recommendation": "Raw Zstd outperformed Flow transforms on this data (text/high-entropy)"
+    }
+  ]
+}

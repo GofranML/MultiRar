@@ -1,0 +1,17 @@
+[package]
+name = "multirar-metadata"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+thiserror.workspace = true
+serde.workspace = true
+blake3.workspace = true
+filetime.workspace = true
+zip.workspace = true
+lopdf.workspace = true
+chrono.workspace = true
+windows.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

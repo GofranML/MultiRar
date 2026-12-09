@@ -1,0 +1,32 @@
+# DESIGN.md — Multi Rar ("Precision Archive Studio")
+
+## 1. Visual Direction & Product Identity
+- **Product Name**: Multi Rar
+- **Aesthetic**: Precision Archive Studio — crisp architectural Bento panels inspired by Windows 11 Fluent geometry, technical file-inspection instruments, and modern creative workstations.
+- **Brand Mark**: Isometric interlocking prism strata forming an "M" vault cube (`assets/brand/multirar-mark.svg` and `assets/brand/multirar-logo.svg`).
+- **Color Palette** (capped at 2 neutral surfaces + 1 deliberate Cobalt-Teal accent + semantic state tokens):
+  - **Light Theme (`multirar-light`)**:
+    - `base-100`: `oklch(98.5% 0.004 250)` (Clean studio canvas)
+    - `base-200`: `oklch(95.5% 0.008 250)` (Elevated card ground)
+    - `base-300`: `oklch(91.0% 0.012 250)` (Hairline border & inset track)
+    - `base-content`: `oklch(18.0% 0.02 250)` (WCAG AAA contrast >= 12:1 on `base-100`)
+    - `primary`: `oklch(48.0% 0.17 245)` (Cobalt Vault Blue — primary actions & active navigation)
+    - `primary-content`: `oklch(99.0% 0.005 245)` (Contrast >= 6.5:1)
+    - `secondary`: `oklch(52.0% 0.13 190)` (Precision Teal — conversion & OCR action cues)
+    - `accent`: `oklch(58.0% 0.16 55)` (Amber Lock — encryption & security badges)
+  - **Dark Theme (`multirar-dark`)**:
+    - `base-100`: `oklch(16.5% 0.015 250)` (Deep slate studio surface)
+    - `base-200`: `oklch(20.5% 0.018 250)` (Bento card surface)
+    - `base-300`: `oklch(26.5% 0.022 250)` (Crisp 1px structural borders)
+    - `base-content`: `oklch(94.5% 0.008 250)` (High readability foreground, contrast >= 11:1)
+    - `primary`: `oklch(64.0% 0.17 245)`
+    - `primary-content`: `oklch(14.0% 0.02 245)`
+    - `secondary`: `oklch(68.0% 0.14 190)`
+    - `accent`: `oklch(72.0% 0.16 55)`
+- **Typography**:
+  - **UI & Headings**: `'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif` (native Windows 11 precision clarity).
+  - **Binary / Magic Bytes / Checksums / Code**: `'Cascadia Mono', 'Consolas', monospace` (strictly for technical values, never decorative headings).
+- **Motion & Discipline (`animejs` v4)**:
+  - `ENERGY 2 / RHYTHM 2 / MOTION 2`: Purposeful micro-transitions for view switches, Bento card entry stagger, dropzone border pulse during active file drag-over, and progress bar easing.
+  - Zero infinite decorative loops; full `prefers-reduced-motion: reduce` bypass.
+  - Zero em-dash characters (`—`) in UI copy; zero invented stats or filler feeds.

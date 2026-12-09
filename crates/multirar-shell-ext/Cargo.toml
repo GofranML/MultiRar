@@ -1,0 +1,13 @@
+[package]
+name = "multirar-shell-ext"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "multirar_shell_ext"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+serde.workspace = true
+windows.workspace = true
+windows-core = "0.58"

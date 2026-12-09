@@ -1,0 +1,120 @@
+- generic [ref=e2]:
+  - banner [ref=e13]:
+    - generic [ref=e14]:
+      - generic [ref=e22]: Multi Rar
+      - generic [ref=e23]: .gfn v1
+    - generic [ref=e24]:
+      - generic [ref=e25]: CPU 0% | RAM 0 B
+      - button "Toggle Dark or Light Theme" [ref=e26] [cursor=pointer]: Light Mode
+  - generic [ref=e27]:
+    - complementary [ref=e28]:
+      - navigation "Primary Navigation" [ref=e29]:
+        - generic [ref=e30]:
+          - generic [ref=e31]: Home
+          - list [ref=e32]:
+            - listitem [ref=e33]:
+              - button "Dashboard" [ref=e34] [cursor=pointer]
+            - listitem [ref=e36]:
+              - button "Recent Files" [ref=e37] [cursor=pointer]
+            - listitem [ref=e39]:
+              - button "Favorites" [ref=e40] [cursor=pointer]
+            - listitem [ref=e42]:
+              - button "Processing History" [ref=e43] [cursor=pointer]
+        - generic [ref=e45]:
+          - generic [ref=e46]: Compression
+          - list [ref=e47]:
+            - listitem [ref=e48]:
+              - button "Compress File" [ref=e49] [cursor=pointer]
+            - listitem [ref=e51]:
+              - button "Extract Archive" [ref=e52] [cursor=pointer]
+            - listitem [ref=e54]:
+              - button "GFN Archive .gfn" [ref=e55] [cursor=pointer]:
+                - generic [ref=e56]: GFN Archive
+                - generic [ref=e57]: .gfn
+            - listitem [ref=e58]:
+              - button "Archive Manager" [ref=e59] [cursor=pointer]
+        - generic [ref=e61]:
+          - generic [ref=e62]: Conversion
+          - list [ref=e63]:
+            - listitem [ref=e64]:
+              - button "File Converter" [ref=e65] [cursor=pointer]
+            - listitem [ref=e67]:
+              - button "Batch Converter" [ref=e68] [cursor=pointer]
+            - listitem [ref=e70]:
+              - button "Conversion History" [ref=e71] [cursor=pointer]
+        - generic [ref=e73]:
+          - generic [ref=e74]: Viewer & Editor
+          - list [ref=e75]:
+            - listitem [ref=e76]:
+              - button "Documents" [ref=e77] [cursor=pointer]
+            - listitem [ref=e79]:
+              - button "Images" [ref=e80] [cursor=pointer]
+            - listitem [ref=e82]:
+              - button "Videos" [ref=e83] [cursor=pointer]
+            - listitem [ref=e85]:
+              - button "Audio" [ref=e86] [cursor=pointer]
+            - listitem [ref=e88]:
+              - button "PDF" [ref=e89] [cursor=pointer]
+            - listitem [ref=e91]:
+              - button "Text Editor" [ref=e92] [cursor=pointer]
+        - generic [ref=e94]:
+          - generic [ref=e95]: OCR
+          - list [ref=e96]:
+            - listitem [ref=e97]:
+              - button "OCR Workspace" [active] [ref=e98] [cursor=pointer]
+            - listitem [ref=e100]:
+              - button "Batch OCR" [ref=e101] [cursor=pointer]
+            - listitem [ref=e103]:
+              - button "OCR History" [ref=e104] [cursor=pointer]
+        - generic [ref=e106]:
+          - generic [ref=e107]: Settings
+          - list [ref=e108]:
+            - listitem [ref=e109]:
+              - button "General" [ref=e110] [cursor=pointer]
+            - listitem [ref=e112]:
+              - button "Appearance" [ref=e113] [cursor=pointer]
+            - listitem [ref=e115]:
+              - button "Performance" [ref=e116] [cursor=pointer]
+            - listitem [ref=e118]:
+              - button "Compression" [ref=e119] [cursor=pointer]
+            - listitem [ref=e121]:
+              - button "Security" [ref=e122] [cursor=pointer]
+            - listitem [ref=e124]:
+              - button "File Associations" [ref=e125] [cursor=pointer]
+            - listitem [ref=e127]:
+              - button "Windows Integration" [ref=e128] [cursor=pointer]
+            - listitem [ref=e130]:
+              - button "About" [ref=e131] [cursor=pointer]
+    - main [ref=e133]:
+      - generic [ref=e283]:
+        - generic [ref=e284]:
+          - generic [ref=e285]:
+            - generic [ref=e286]:
+              - heading "Multi Rar Neural OCR Workspace" [level=1] [ref=e287]
+              - paragraph [ref=e288]: 11-stage Rust pipeline (deskew, denoise, dynamic tiling, XY-cut layout, table detection, RTen neural inference).
+            - button "Select Image/PDF" [ref=e289] [cursor=pointer]
+          - generic [ref=e290]:
+            - generic [ref=e291]:
+              - checkbox "Auto Deskew" [checked] [ref=e292] [cursor=pointer]
+              - text: Auto Deskew
+            - generic [ref=e293]:
+              - checkbox "3x3 Median Denoise" [checked] [ref=e294] [cursor=pointer]
+              - text: 3x3 Median Denoise
+            - generic [ref=e295]:
+              - checkbox "High-Res Tiling" [checked] [ref=e296] [cursor=pointer]
+              - text: High-Res Tiling
+          - generic [ref=e297]: Select a scanned PNG, JPG, WebP, TIFF, or PDF file to preview and extract text.
+          - button "Run Multi-Stage OCR" [ref=e298] [cursor=pointer]
+        - generic [ref=e299]:
+          - generic [ref=e300]:
+            - generic [ref=e301]:
+              - heading "Side-by-Side Extracted & Editable Text" [level=2] [ref=e302]
+              - generic [ref=e303]: Waiting for recognition...
+            - generic [ref=e304]:
+              - button "TXT" [ref=e305] [cursor=pointer]
+              - button "MD" [ref=e306] [cursor=pointer]
+              - button "HTML" [ref=e307] [cursor=pointer]
+              - button "DOCX" [ref=e308] [cursor=pointer]
+              - button "XLSX" [ref=e309] [cursor=pointer]
+              - button "Searchable PDF" [ref=e310] [cursor=pointer]
+          - textbox "Recognized text appears here and can be manually corrected before exporting..." [ref=e311]

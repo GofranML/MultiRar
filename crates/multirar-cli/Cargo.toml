@@ -1,0 +1,26 @@
+[package]
+name = "multirar-cli"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "multirar-cli"
+path = "src/main.rs"
+
+[dependencies]
+multirar-core = { path = "../multirar-core" }
+multirar-detect = { path = "../multirar-detect" }
+multirar-metadata = { path = "../multirar-metadata" }
+multirar-flow = { path = "../multirar-flow" }
+multirar-compress = { path = "../multirar-compress" }
+multirar-gfn = { path = "../multirar-gfn" }
+multirar-convert = { path = "../multirar-convert" }
+multirar-ocr = { path = "../multirar-ocr" }
+
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sysinfo.workspace = true
+tempfile.workspace = true
+image.workspace = true
+rusqlite.workspace = true

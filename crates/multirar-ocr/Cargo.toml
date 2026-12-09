@@ -1,0 +1,20 @@
+[package]
+name = "multirar-ocr"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+multirar-core = { path = "../multirar-core" }
+multirar-convert = { path = "../multirar-convert" }
+
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+image.workspace = true
+ocrs.workspace = true
+rten.workspace = true
+lopdf.workspace = true
+printpdf.workspace = true
+rust_xlsxwriter.workspace = true
+rayon.workspace = true
+tempfile.workspace = true

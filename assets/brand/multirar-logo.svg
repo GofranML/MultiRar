@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" width="640" height="160" role="img" aria-label="Multi Rar Logo">
+  <defs>
+    <linearGradient id="mrLogoA" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E5AE8"/>
+      <stop offset="100%" stop-color="#0D369E"/>
+    </linearGradient>
+    <linearGradient id="mrLogoB" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0EA5A4"/>
+      <stop offset="100%" stop-color="#0F766E"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="128" height="128" rx="28" fill="#0F172A"/>
+  <path d="M38 116V48L58 36V116H38Z" fill="url(#mrLogoA)"/>
+  <path d="M58 36L80 72L102 36V66L80 102L58 66V36Z" fill="url(#mrLogoB)"/>
+  <path d="M102 36L122 48V116H102V36Z" fill="url(#mrLogoA)"/>
+  <path d="M68 108H92L80 124L68 108Z" fill="#F59E0B"/>
+  <text x="172" y="88" font-family="Segoe UI Variable, Segoe UI, sans-serif" font-size="54" font-weight="700" letter-spacing="-1" fill="#0F172A">Multi <tspan fill="#1E5AE8">Rar</tspan></text>
+  <text x="174" y="118" font-family="Segoe UI Variable, Segoe UI, sans-serif" font-size="16" font-weight="600" letter-spacing="2.4" fill="#475569">GFN ARCHIVE • CONVERTER • OCR STUDIO</text>
+</svg>

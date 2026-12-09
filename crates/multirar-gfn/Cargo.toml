@@ -1,0 +1,31 @@
+[package]
+name = "multirar-gfn"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+multirar-core = { path = "../multirar-core" }
+multirar-metadata = { path = "../multirar-metadata" }
+multirar-compress = { path = "../multirar-compress" }
+multirar-flow = { path = "../multirar-flow" }
+
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+blake3.workspace = true
+zeroize.workspace = true
+rand.workspace = true
+getrandom.workspace = true
+aes-gcm.workspace = true
+chacha20poly1305.workspace = true
+argon2.workspace = true
+hkdf.workspace = true
+sha2.workspace = true
+sha3.workspace = true
+hmac.workspace = true
+fips203.workspace = true
+fips204.workspace = true
+bincode.workspace = true
+uuid.workspace = true
+walkdir.workspace = true
+tempfile.workspace = true

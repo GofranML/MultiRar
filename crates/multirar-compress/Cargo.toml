@@ -1,0 +1,25 @@
+[package]
+name = "multirar-compress"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+multirar-core = { path = "../multirar-core" }
+multirar-detect = { path = "../multirar-detect" }
+multirar-flow = { path = "../multirar-flow" }
+
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+blake3.workspace = true
+rayon.workspace = true
+walkdir.workspace = true
+zstd.workspace = true
+flate2.workspace = true
+brotli.workspace = true
+bzip2.workspace = true
+lzma-rust2.workspace = true
+zip.workspace = true
+tar.workspace = true
+sevenz-rust2.workspace = true
+tempfile.workspace = true
