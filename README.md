@@ -1,17 +1,50 @@
-# Multi Rar
+<div align="center">
+  <img src="assets/brand/multirar-mark.svg" alt="Logo Multi Rar" width="112" />
+  <br />
+  <img src="assets/brand/multirar-logo.svg" alt="Multi Rar Banner" width="460" />
 
-Multi Rar is a Windows 11 64-bit desktop file suite built in Rust and Tauri v2. It unifies compression, the proprietary encrypted `.gfn` archive format, file format detection, universal file conversion, document/PDF/image/media viewing and editing, neural OCR, and Windows File Explorer integration into a single offline-capable workstation.
+  <p>
+    <strong>Suite Manajemen File, Kompresi, Konversi, &amp; OCR Desktop untuk Windows 11 (64-bit)</strong>
+  </p>
 
-## Key Capabilities
-- **Signature-Based File Detection** (`multirar-detect`): Identifies 85+ formats via magic bytes, container inspection (ZIP/OOXML, OLE2, RIFF, ISOBMFF, EBML, PE), and flags extension mismatches.
-- **GFN Secure Archive Format (`.gfn`)** (`multirar-gfn`): Proprietary binary container (`GFN!`) with XChaCha20-Poly1305 or AES-256-GCM authenticated encryption, Argon2id KDF, HKDF-SHA256 key separation, encrypted manifests, solid blocks, BLAKE3 chunk deduplication, multi-volume `.gfn.001` splitting, and path-traversal / decompression-bomb hardening.
-- **Multi-Algorithm Compression Engine** (`multirar-compress`): Zstandard (`zstdmt` + dictionary training), LZMA2/XZ, Brotli, Deflate, BZip2, Store, plus ZIP, 7Z, TAR/GZ/BZ2/XZ/ZST, and WinRAR CLI extraction bridge.
-- **Metadata Preservation & Privacy Mode** (`multirar-metadata`): Preserves creation/modification/access timestamps, Windows file attributes, NTFS Alternate Data Streams, JPEG EXIF/ICC profiles, and OpenXML/PDF properties, with an explicit opt-in privacy scrubber.
-- **Universal File Conversion** (`multirar-convert`): Real encoder/decoder pipelines for Raster/SVG images, Office/Markdown/HTML/EPUB/PDF documents, Spreadsheets (`XLSX`/`XLS`/`ODS`/`CSV`/`SQL`/`JSON`), Presentations (`PPTX`/`ODP`), Structured Data (`JSON`/`YAML`/`TOML`/`XML`/`SQLite`/`NPY`), Audio (`WAV`/`AIFF` via Symphonia), 3D Meshes (`OBJ`/`STL`/`PLY`), Fonts (`TTF`/`OTF` <-> `WOFF`), Certificates (`PEM` <-> `DER`), and Archives.
-- **Viewer & Editor Suite** (`multirar-viewer-editor`): Text/Code editor with encoding detection & Myers diff, Image editor, DOCX/XLSX/PPTX editors, Media player, and PDF Studio featuring true content-stream redaction and digital signature warnings.
-- **11-Stage Neural OCR Engine** (`multirar-ocr`): Pure-Rust `ocrs` + `rten` inference with contrast normalization, 3x3 median denoising, projection-profile deskew, dynamic overlapping tiling, XY-cut reading-order & table reconstruction, and export to TXT, Markdown, HTML, DOCX, XLSX, and Searchable PDF.
-- **Experimental Research Module** (`multirar-flow`): Reversible integer lifting inspired by 1D/2D Navier-Stokes advection-diffusion, strictly isolated from cryptographic paths.
-- **Windows 11 File Explorer Integration** (`multirar-shell-ext`): Native Rust COM `IExplorerCommand` DLL (`multirar_shell_ext.dll`), Sparse Package manifest, `.gfn` association, and NSIS installer (`MultiRar-Setup.exe`).
+  <p>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/Lisensi-MIT-blue.svg" alt="Lisensi MIT" /></a>
+    <img src="https://img.shields.io/badge/Platform-Windows%2011%20(64--bit)-0078D6.svg" alt="Windows 11 64-bit" />
+    <img src="https://img.shields.io/badge/Dibangun%20dengan-Rust%20%2B%20Tauri%20v2-orange.svg" alt="Rust + Tauri v2" />
+  </p>
+</div>
 
-## Quick Start
-See [BUILD_AND_INSTALL.md](BUILD_AND_INSTALL.md) for workspace build instructions and [SUPPORTED_FORMATS.md](SUPPORTED_FORMATS.md) for exact per-format support tiers.
+---
+
+**Multi Rar** adalah aplikasi desktop Windows 11 64-bit yang dibangun dengan **Rust** dan **Tauri v2**. Aplikasi ini menyatukan kompresi multi-algoritma, format arsip terenkripsi proprietary `.gfn`, deteksi format file berbasis signature, konversi file universal, penampil dan editor dokumen/PDF/gambar/media, OCR neural offline, serta integrasi Windows File Explorer dalam satu workstation yang dapat berjalan sepenuhnya secara offline.
+
+## Tampilan Aplikasi
+
+| Dasbor Utama (Mode Terang) | Studio Arsip Terenkripsi `.gfn` (Mode Gelap) |
+| :---: | :---: |
+| ![Dasbor Multi Rar Mode Terang](.playwright-mcp/multirar_dashboard_light.png) | ![Multi Rar GFN Mode Gelap](.playwright-mcp/multirar_gfn_dark.png) |
+
+## Kemampuan Utama
+
+- **Deteksi File Berbasis Signature** (`multirar-detect`): Mengenali lebih dari 85 format melalui *magic bytes*, inspeksi kontainer (ZIP/OOXML, OLE2, RIFF, ISOBMFF, EBML, PE), serta menandai ketidaksesuaian ekstensi file.
+- **Format Arsip Aman GFN (`.gfn`)** (`multirar-gfn`): Kontainer biner proprietary (`GFN!`) dengan enkripsi terautentikasi XChaCha20-Poly1305 atau AES-256-GCM, KDF Argon2id, pemisahan kunci HKDF-SHA256, manifest terenkripsi, *solid blocks*, deduplikasi chunk BLAKE3, pemecahan multi-volume `.gfn.001`, serta perlindungan terhadap *path traversal* dan *decompression bomb*.
+- **Mesin Kompresi Multi-Algoritma** (`multirar-compress`): Mendukung Zstandard (`zstdmt` + pelatihan kamus), LZMA2/XZ, Brotli, Deflate, BZip2, Store, serta ZIP, 7Z, TAR/GZ/BZ2/XZ/ZST, dan jembatan ekstraksi WinRAR CLI.
+- **Pelestarian Metadata & Mode Privasi** (`multirar-metadata`): Mempertahankan stempel waktu pembuatan/modifikasi/akses, atribut file Windows, NTFS Alternate Data Streams, profil EXIF/ICC JPEG, dan properti OpenXML/PDF, lengkap dengan pembersih privasi (*privacy scrubber*) opsional.
+- **Konversi File Universal** (`multirar-convert`): Pipeline encoder/decoder untuk gambar Raster/SVG, dokumen Office/Markdown/HTML/EPUB/PDF, Spreadsheet (`XLSX`/`XLS`/`ODS`/`CSV`/`SQL`/`JSON`), Presentasi (`PPTX`/`ODP`), Data Terstruktur (`JSON`/`YAML`/`TOML`/`XML`/`SQLite`/`NPY`), Audio (`WAV`/`AIFF` via Symphonia), Mesh 3D (`OBJ`/`STL`/`PLY`), Font (`TTF`/`OTF` <-> `WOFF`), Sertifikat (`PEM` <-> `DER`), dan Arsip.
+- **Suite Penampil & Editor** (`multirar-viewer-editor`): Editor teks/kode dengan deteksi encoding & Myers diff, editor gambar, editor DOCX/XLSX/PPTX, pemutar media, serta PDF Studio dengan fitur redaksi *content-stream* dan peringatan tanda tangan digital.
+- **Mesin OCR Neural 11-Tahap** (`multirar-ocr`): Inferensi `ocrs` + `rten` murni Rust dengan normalisasi kontras, *denoising* median 3x3, *deskew* profil proyeksi, *tiling* tumpang tindih dinamis, rekonstruksi urutan baca & tabel XY-cut, serta ekspor ke TXT, Markdown, HTML, DOCX, XLSX, dan PDF yang dapat dicari (*Searchable PDF*).
+- **Modul Riset Eksperimental** (`multirar-flow`): *Reversible integer lifting* yang terinspirasi dari adveksi-difusi Navier-Stokes 1D/2D, terisolasi secara ketat dari jalur kriptografi.
+- **Integrasi Windows 11 File Explorer** (`multirar-shell-ext`): COM DLL Rust native `IExplorerCommand` (`multirar_shell_ext.dll`), manifest Sparse Package, asosiasi file `.gfn`, dan installer NSIS (`MultiRar-Setup.exe`).
+
+## Dokumentasi & Mulai Cepat
+
+- **Panduan Build & Instalasi:** [BUILD_AND_INSTALL.md](BUILD_AND_INSTALL.md)
+- **Daftar Format yang Didukung:** [SUPPORTED_FORMATS.md](SUPPORTED_FORMATS.md)
+- **Panduan Penggunaan `.gfn`:** [PANDUAN_PENGGUNAAN_GFN.md](PANDUAN_PENGGUNAAN_GFN.md)
+- **Arsitektur Sistem:** [ARCHITECTURE.md](ARCHITECTURE.md)
+- **Spesifikasi Format & Kriptografi GFN:** [GFN_FORMAT_SPECIFICATION.md](GFN_FORMAT_SPECIFICATION.md) & [GFN_CRYPTOGRAPHY.md](GFN_CRYPTOGRAPHY.md)
+- **Inventaris Lisensi Dependensi:** [DEPENDENCY_LICENSES.md](DEPENDENCY_LICENSES.md)
+
+## Lisensi
+
+Aplikasi ini dilisensikan di bawah **Lisensi MIT** — lihat file [LICENSE](LICENSE) untuk detail lengkap.
