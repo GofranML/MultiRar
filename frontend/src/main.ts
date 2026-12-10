@@ -26,15 +26,13 @@ import {
 } from "./sakuga";
 import {
   getThemeDef,
-  getThemeDisplayName,
   isDarkTheme,
   loadSavedTheme,
   renderThemeBrandMark,
   saveTheme,
-  THEME_BRANDS,
-  THEME_LIST,
   type ThemeId,
 } from "./themes";
+import { initSablePet, setSablePetMood } from "./sable_pet";
 import { getNavGroups, type HistoryRecord, type NavId, type ProgressEventPayload, type SystemTelemetry } from "./types";
 import { getLang, L, localizeRenderedSubtree, setLang, type AppLang } from "./i18n";
 import { renderDashboard, renderRecentOrFavorites, type AppRuntimeContext } from "./views/home";
@@ -123,7 +121,6 @@ const injectedIntent: StartupIntent | null = (window as unknown as { __MULTIRAR_
 
 let currentNav: NavId = resolveNavForStartupIntent(injectedIntent);
 let theme: ThemeId = loadSavedTheme();
-let outsideDropdownBound = false;
 let activeFiles: string[] = injectedIntent?.paths?.length ? [...injectedIntent.paths] : [];
 let recentFiles: string[] = injectedIntent?.paths?.length ? [...injectedIntent.paths] : [];
 let favorites: string[] = [];
@@ -154,39 +151,15 @@ function initShell(): void {
         <span class="toolbar-pill tabular-nums" id="hdr-telem">${icon("cpu", 14)}<span id="hdr-cpu">CPU 0%</span><span aria-hidden="true">·</span>${icon("hard-drive", 14)}<span id="hdr-ram">RAM 0 B</span></span>
         <button id="hdr-fx-toggle" class="ui-btn ui-btn-sm ui-btn-secondary" title="${L("Ubah mode efek visual", "Toggle Sakuga VFX mode")}">${icon("sparkles", 14)}<span id="hdr-fx-lbl">FX: ${getFxMode().toUpperCase()}</span></button>
         <button id="hdr-add" class="ui-btn ui-btn-sm ui-btn-secondary" title="${L("Tambah file (Ctrl+O)", "Add files (Ctrl+O)")}">${icon("plus", 15)}${L("Tambah File", "Add Files")}</button>
-        <details class="dropdown dropdown-end" id="theme-dropdown">
-          <summary class="ui-btn ui-btn-sm ui-btn-secondary list-none gap-1.5" title="${L("Ganti Tema Aplikasi", "Switch Application Theme")}" aria-label="${L("Pilih Tema", "Select Theme")}">
-            ${icon("palette", 14)}
-            <span id="hdr-theme-swatches" class="hidden sm:inline-flex items-center -space-x-1">
-              ${activeDef.swatches.slice(1, 4).map((c) => `<span class="theme-swatch-dot !w-2.5 !h-2.5" style="background:${c}"></span>`).join("")}
-            </span>
-            <span id="hdr-theme-label" class="font-semibold text-[11.5px]">${escapeHtml(activeDef.badge)}</span>
-            ${icon("chevron-down", 13)}
-          </summary>
-          <div class="dropdown-content bg-base-200 border border-base-300 rounded-box z-50 w-72 p-2.5 shadow-xl mt-2 space-y-2">
-            <div class="px-1.5 pt-0.5 flex items-center justify-between">
-              <span class="text-[11px] font-semibold uppercase tracking-wider text-muted">${L("Tema Identitas", "Brand Themes")}</span>
-              <button type="button" id="hdr-theme-settings" class="text-[11px] font-medium text-primary hover:underline">${L("Tampilan →", "Appearance →")}</button>
-            </div>
-            <div class="space-y-1">
-              ${THEME_LIST.map(
-                (t) => `<button type="button" data-pick-theme="${t.id}" class="theme-opt-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left text-xs transition-colors hover:bg-base-300/60" data-active="${t.id === theme}">
-                  <span class="flex items-center -space-x-1">
-                    ${t.swatches.slice(0, 3).map((c) => `<span class="theme-swatch-dot" style="background:${c}"></span>`).join("")}
-                  </span>
-                  <span class="min-w-0 flex-1">
-                    <span class="block font-semibold truncate">${escapeHtml(L(t.nameId, t.nameEn))}</span>
-                    <span class="block text-[10.5px] text-muted truncate">${escapeHtml(t.badge)} · ${t.mode === "dark" ? L("Gelap", "Dark") : L("Terang", "Light")}</span>
-                  </span>
-                  <span class="theme-opt-check text-primary ${t.id === theme ? "" : "opacity-0"}">${icon("check", 14)}</span>
-                </button>`
-              ).join("")}
-            </div>
-          </div>
-        </details>
-        <div class="ui-segmented" role="group" aria-label="${L("Mode Terang/Gelap", "Light/Dark Mode")}">
-          <button id="theme-light" class="ui-seg" data-active="false" title="${L("Mode terang", "Light mode")}" aria-label="${L("Mode terang", "Light appearance")}">${icon("sun", 15)}</button>
-          <button id="theme-dark" class="ui-seg" data-active="false" title="${L("Mode gelap", "Dark mode")}" aria-label="${L("Mode gelap", "Dark appearance")}">${icon("moon", 15)}</button>
+        <button id="hdr-sable-badge" type="button" class="ui-btn ui-btn-sm ui-btn-secondary gap-1.5" title="${L("Pengaturan Tema SABLE", "SABLE Theme Settings")}">
+          <span id="hdr-theme-swatches" class="hidden sm:inline-flex items-center -space-x-1">
+            ${activeDef.swatches.slice(1, 4).map((c) => `<span class="theme-swatch-dot !w-2.5 !h-2.5" style="background:${c}"></span>`).join("")}
+          </span>
+          <span id="hdr-theme-label" class="font-semibold text-[11.5px] tracking-wider">SABLE</span>
+        </button>
+        <div class="ui-segmented" role="group" aria-label="${L("Mode Terang/Gelap SABLE", "SABLE Light/Dark Mode")}">
+          <button id="theme-light" class="ui-seg" data-active="false" title="${L("SABLE Mica Light", "SABLE Mica Light")}" aria-label="${L("Mode terang", "Light appearance")}">${icon("sun", 15)}</button>
+          <button id="theme-dark" class="ui-seg" data-active="false" title="${L("SABLE Dark Mica", "SABLE Dark Mica")}" aria-label="${L("Mode gelap", "Dark appearance")}">${icon("moon", 15)}</button>
         </div>
       </div>
     </header>
@@ -250,37 +223,9 @@ function initShell(): void {
     }
     showToast(`Visual FX mode set to ${next.toUpperCase()}.`, "info");
   });
-  document.getElementById("theme-light")?.addEventListener("click", () => {
-    const grp = THEME_BRANDS.find((b) => b.brand === getThemeDef(theme).brand) ?? THEME_BRANDS[0];
-    setTheme(grp.lightId);
-  });
-  document.getElementById("theme-dark")?.addEventListener("click", () => {
-    const grp = THEME_BRANDS.find((b) => b.brand === getThemeDef(theme).brand) ?? THEME_BRANDS[0];
-    setTheme(grp.darkId);
-  });
-  document.querySelectorAll<HTMLButtonElement>("[data-pick-theme]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const next = btn.dataset.pickTheme as ThemeId;
-      if (next) {
-        setTheme(next);
-        showToast(`${L("Tema aktif:", "Theme applied:")} ${getThemeDisplayName(next)}`, "info");
-      }
-      document.getElementById("theme-dropdown")?.removeAttribute("open");
-    });
-  });
-  document.getElementById("hdr-theme-settings")?.addEventListener("click", () => {
-    document.getElementById("theme-dropdown")?.removeAttribute("open");
-    navigate("settings-appearance");
-  });
-  if (!outsideDropdownBound) {
-    outsideDropdownBound = true;
-    document.addEventListener("click", (ev) => {
-      const dd = document.getElementById("theme-dropdown");
-      if (dd?.hasAttribute("open") && !(ev.target as HTMLElement | null)?.closest("#theme-dropdown")) {
-        dd.removeAttribute("open");
-      }
-    });
-  }
+  document.getElementById("theme-light")?.addEventListener("click", () => setTheme("sable-light"));
+  document.getElementById("theme-dark")?.addEventListener("click", () => setTheme("sable-dark"));
+  document.getElementById("hdr-sable-badge")?.addEventListener("click", () => navigate("settings-appearance"));
   document.getElementById("prog-cancel")?.addEventListener("click", async () => {
     if (activeJob) {
       await safeInvoke("cancel_job", { jobId: activeJob.job_id });
@@ -289,6 +234,7 @@ function initShell(): void {
   });
 
   initSakugaStage();
+  initSablePet();
   document.getElementById("main-stage")?.addEventListener("scroll", notifyScrollActivity, { passive: true });
   document.getElementById("sidebar")?.addEventListener("scroll", notifyScrollActivity, { passive: true });
 
@@ -303,6 +249,7 @@ function initShell(): void {
   bindDesktopBehavior();
   bindTactileButtons(document.querySelector("header") ?? document);
   setPdfCalmMode(currentNav === "view-pdf");
+  setSablePetMood(currentNav === "view-pdf" ? "calm" : "idle");
   renderCurrentView(true);
 
   // Defer initial telemetry slightly so opening PDFs or files gets 100% of startup IPC/CPU bandwidth
@@ -324,7 +271,9 @@ function initShell(): void {
       bar.value = ev.percent;
       pct.textContent = `${ev.percent.toFixed(0)}%`;
       animateProgressGlow(bar);
+      setSablePetMood("working");
     } else {
+      setSablePetMood(ev.status === "completed" ? "happy" : "idle", ev.status === "completed" ? L("Tugas selesai!", "Task completed!") : undefined);
       setTimeout(() => foot.classList.add("hidden"), 900);
     }
   });
@@ -515,13 +464,6 @@ function syncThemeButtons(): void {
   }
   const brandMark = document.getElementById("hdr-brand-mark");
   if (brandMark) brandMark.innerHTML = renderThemeBrandMark(def.brand, 24);
-  document.querySelectorAll<HTMLButtonElement>("[data-pick-theme]").forEach((btn) => {
-    const active = btn.dataset.pickTheme === theme;
-    btn.setAttribute("data-active", String(active));
-    btn.classList.toggle("bg-primary/10", active);
-    const chk = btn.querySelector(".theme-opt-check");
-    if (chk) chk.classList.toggle("opacity-0", !active);
-  });
 }
 
 function setTheme(next: ThemeId): void {
@@ -585,6 +527,7 @@ function navigate(id: NavId): void {
   const prev = currentNav;
   currentNav = id;
   setPdfCalmMode(id === "view-pdf");
+  setSablePetMood(id === "view-pdf" ? "calm" : "idle");
   if (prev !== id && id !== "view-pdf") {
     const vfx = getThemeDef(theme).vfx;
     const accent =

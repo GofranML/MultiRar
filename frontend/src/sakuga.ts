@@ -36,7 +36,7 @@ interface EmberParticle {
 
 const embers: EmberParticle[] = [];
 const spriteCache = new Map<string, HTMLCanvasElement>();
-let activeVfx: ThemeVfxConfig = getThemeDef("multirar-light").vfx;
+let activeVfx: ThemeVfxConfig = getThemeDef("sable-dark").vfx;
 
 export function setSakugaTheme(themeId: ThemeId): void {
   activeVfx = getThemeDef(themeId).vfx;
@@ -148,7 +148,7 @@ function renderEmberFrame(now: number): void {
   ctx.clearRect(0, 0, w, h);
 
   const attrTheme = document.documentElement.getAttribute("data-theme");
-  const isDark = isValidThemeId(attrTheme) ? isDarkTheme(attrTheme) : attrTheme !== "multirar-light";
+  const isDark = isValidThemeId(attrTheme) ? isDarkTheme(attrTheme) : attrTheme !== "sable-light";
   ctx.globalCompositeOperation = isDark ? "lighter" : "source-over";
   const themeScale = isDark ? 0.72 : 0.34;
 

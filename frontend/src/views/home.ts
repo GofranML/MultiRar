@@ -1,9 +1,9 @@
 import { baseName, escapeHtml, formatBytes, pickDirectory, pickFiles, safeInvoke } from "../bridge";
 import { icon } from "../icons";
 import { animateNumber } from "../motion";
-import { animateScrambleText, animateVaultCrest, renderSpeedLinesSvg, renderVaultCrestSvg } from "../sakuga";
+import { animateScrambleText, animateVaultCrest, renderSpeedLinesSvg } from "../sakuga";
 import { L } from "../i18n";
-import type { ThemeId } from "../themes";
+import { renderThemeBrandMark, renderThemeGfnEmblem, type ThemeId } from "../themes";
 import type { FileInspection, HistoryRecord, NavId, SystemTelemetry } from "../types";
 
 export interface AppRuntimeContext {
@@ -44,10 +44,10 @@ export function renderDashboard(root: HTMLElement, ctx: AppRuntimeContext): void
       <section class="bento-card p-5 lg:col-span-8 flex flex-col gap-4">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div class="flex items-start gap-3.5 min-w-0 flex-1 basis-64">
-            <div class="text-primary hidden sm:block">${renderVaultCrestSvg(54)}</div>
+            <div class="hidden sm:flex items-center gap-1.5 shrink-0">${renderThemeBrandMark("sable", 52)}${renderThemeGfnEmblem("sable", 26)}</div>
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2 mb-1">
-                <span class="manga-kicker">${icon("sparkles", 12)}Sakuga Studio UI</span>
+                <span class="manga-kicker">${icon("sparkles", 12)}SABLE Studio UI</span>
                 <span class="comic-badge font-mono-tech" id="dash-pqc-badge">NIST FIPS 203/204</span>
               </div>
               <h1 class="text-xl font-semibold">${L("Ruang Kerja Utama", "Command Workspace")}</h1>

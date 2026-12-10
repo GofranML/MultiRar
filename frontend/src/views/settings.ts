@@ -1,14 +1,17 @@
 import { baseName, escapeHtml, pickFiles, pickSavePath, safeInvoke } from "../bridge";
 import { icon } from "../icons";
 import { getLang, L, LANGUAGE_OPTIONS, type AppLang } from "../i18n";
-import { animateVaultCrest, getFxMode, renderVaultCrestSvg, setFxMode, triggerImpactBurst } from "../sakuga";
+import { animateVaultCrest, getFxMode, setFxMode, triggerImpactBurst } from "../sakuga";
+import { isSablePetEnabled, setSablePetEnabled } from "../sable_pet";
 import {
   getThemeDef,
   getThemeDisplayName,
   isDarkTheme,
+  renderSableAvatar,
   renderThemeBrandMark,
   renderThemeGfnEmblem,
-  THEME_BRANDS,
+  SABLE_TOKENS,
+  THEME_LIST,
   type ThemeId,
 } from "../themes";
 import type { NavId } from "../types";
@@ -20,91 +23,88 @@ export function renderSettingsView(root: HTMLElement, id: NavId, ctx: AppRuntime
     const currentDef = getThemeDef(current);
     const darkActive = isDarkTheme(current);
     const fx = getFxMode();
+    const petOn = isSablePetEnabled();
+    const paletteSwatches = [
+      { label: "Mica Indigo", hex: SABLE_TOKENS.micaIndigo },
+      { label: "Optic Ice Cyan", hex: SABLE_TOKENS.opticCyan },
+      { label: "Forge Vermilion", hex: SABLE_TOKENS.forgeVermilion },
+      { label: "PBT White", hex: SABLE_TOKENS.pbtWhite },
+      { label: "Deep Carbon", hex: SABLE_TOKENS.deepCarbon },
+    ];
     root.innerHTML = `
       <div class="space-y-4 max-w-4xl">
         <section class="bento-card p-5 space-y-5">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h1 class="text-xl font-semibold">${L("Tampilan, Tema Brand &amp; Efek Visual", "Appearance, Brand Themes &amp; Sakuga VFX")}</h1>
-              <p class="text-sm text-muted">${L("Pilih tema resmi (Classic, SABLE, atau VESPER) dalam mode Terang atau Gelap. Pembaca PDF selalu menjaga mode tenang saat membaca.", "Switch between official themes (Classic, SABLE, or VESPER) in Light or Dark mode. PDF Reader always stays calm while reading.")}</p>
+              <h1 class="text-xl font-semibold">${L("Tampilan SABLE &amp; Efek Visual", "SABLE Appearance &amp; Visual Effects")}</h1>
+              <p class="text-sm text-muted">${L("Multi Rar menggunakan sistem desain resmi SABLE (Windows 11 Fluent Mica + Mecha Armor) dalam mode Terang atau Gelap. Pembaca PDF selalu menjaga mode tenang saat membaca.", "Multi Rar uses the official SABLE design system (Windows 11 Fluent Mica + Mecha Armor) in Light or Dark mode. PDF Reader always stays calm while reading.")}</p>
             </div>
-            <div class="flex items-center gap-2 bg-base-100 border border-base-300 rounded-xl px-3 py-2">
-              ${renderThemeBrandMark(currentDef.brand, 28)}
+            <div class="flex items-center gap-2.5 bg-base-100 border border-base-300 rounded-xl px-3 py-2">
+              ${renderThemeBrandMark("sable", 28)}
               <div class="text-xs">
                 <div class="font-semibold">${escapeHtml(getThemeDisplayName(current))}</div>
-                <div class="text-[11px] text-muted">${escapeHtml(currentDef.badge)} · ${darkActive ? L("Mode Gelap", "Dark Mode") : L("Mode Terang", "Light Mode")}</div>
+                <div class="text-[11px] text-muted">SABLE · ${darkActive ? L("Mode Gelap", "Dark Mode") : L("Mode Terang", "Light Mode")}</div>
               </div>
             </div>
           </div>
 
-          <div class="space-y-2">
-            <div class="text-xs font-semibold uppercase tracking-wider text-muted">${L("Mode Kecerahan (Tema Aktif)", "Brightness Mode (Active Brand)")}</div>
-            <div class="flex flex-wrap gap-3">
-              <button id="set-light" class="ui-btn ${!darkActive ? "ui-btn-primary" : "ui-btn-secondary"}">${icon("sun", 15)}${L("Mode Terang", "Light Mode")}</button>
-              <button id="set-dark" class="ui-btn ${darkActive ? "ui-btn-primary" : "ui-btn-secondary"}">${icon("moon", 15)}${L("Mode Gelap", "Dark Mode")}</button>
-            </div>
-          </div>
-
-          <div class="space-y-3 border-t border-base-300 pt-4">
-            <div class="text-xs font-semibold uppercase tracking-wider text-muted">${L("Koleksi Tema Identitas Brand", "Brand Identity Theme Kits")}</div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-              ${THEME_BRANDS.map((group) => {
-                const isBrandActive = currentDef.brand === group.brand;
-                const isLightSelected = current === group.lightId;
-                const isDarkSelected = current === group.darkId;
-                return `
-                  <div class="rounded-xl border ${isBrandActive ? "border-primary bg-primary/5" : "border-base-300 bg-base-100"} p-4 flex flex-col gap-3 transition-colors">
-                    <div class="flex items-start justify-between gap-2">
-                      <div class="flex items-center gap-2.5">
-                        ${renderThemeBrandMark(group.brand, 40)}
-                        ${group.brand !== "classic" ? renderThemeGfnEmblem(group.brand, 24) : ""}
-                      </div>
-                      <span class="theme-brand-pill">${escapeHtml(group.codename.split(" ")[0])}</span>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${THEME_LIST.map((t) => {
+              const selected = current === t.id;
+              return `
+                <button type="button" data-theme-pick="${t.id}" class="rounded-xl border text-left p-4 flex items-center gap-3.5 transition-colors ${selected ? "border-primary bg-primary/8" : "border-base-300 bg-base-100 hover:border-primary/50"}">
+                  <div class="shrink-0 flex items-center gap-1.5">
+                    ${renderThemeBrandMark("sable", 38)}
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2">
+                      <span class="text-sm font-semibold">${escapeHtml(L(t.nameId, t.nameEn))}</span>
+                      ${selected ? `<span class="badge badge-primary badge-xs">${L("Aktif", "Active")}</span>` : ""}
                     </div>
-                    <div>
-                      <div class="flex items-center gap-1.5">
-                        <h2 class="text-sm font-semibold">${escapeHtml(group.title)}</h2>
-                        ${isBrandActive ? `<span class="badge badge-primary badge-xs">${L("Aktif", "Active")}</span>` : ""}
-                      </div>
-                      <div class="text-[10.5px] font-mono-tech text-muted tracking-wider uppercase mt-0.5">${escapeHtml(group.codename)}</div>
-                      <p class="text-xs text-muted mt-1.5 leading-snug">${escapeHtml(L(group.descId, group.descEn))}</p>
-                    </div>
-                    <div class="flex items-center gap-1.5 pt-0.5">
-                      ${group.swatches.map((hex) => `<span class="theme-swatch-dot" style="background:${hex}" title="${hex}"></span>`).join("")}
-                      <span class="text-[10.5px] font-mono-tech text-muted ml-1">${group.swatches[0]}</span>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2 mt-auto pt-1">
-                      <button type="button" data-theme-pick="${group.lightId}" class="ui-btn ui-btn-sm ${isLightSelected ? "ui-btn-primary" : "ui-btn-secondary"}">
-                        ${icon("sun", 13)}${L("Terang", "Light")}
-                      </button>
-                      <button type="button" data-theme-pick="${group.darkId}" class="ui-btn ui-btn-sm ${isDarkSelected ? "ui-btn-primary" : "ui-btn-secondary"}">
-                        ${icon("moon", 13)}${L("Gelap", "Dark")}
-                      </button>
+                    <p class="text-xs text-muted mt-0.5 leading-snug">${escapeHtml(L(t.taglineId, t.taglineEn))}</p>
+                    <div class="flex items-center gap-1.5 mt-2">
+                      ${t.swatches.map((hex) => `<span class="theme-swatch-dot" style="background:${hex}" title="${hex}"></span>`).join("")}
                     </div>
                   </div>
-                `;
-              }).join("")}
-            </div>
+                </button>
+              `;
+            }).join("")}
           </div>
 
           <div class="space-y-2 border-t border-base-300 pt-4">
-            <div class="text-xs font-semibold uppercase tracking-wider text-muted">${L("Intensitas Animasi &amp; VFX", "Motion &amp; VFX Intensity")}</div>
-            <div class="flex flex-wrap gap-3">
-              <button id="set-fx-ultra" class="ui-btn ${fx === "ultra" ? "ui-btn-primary" : "ui-btn-secondary"}">${icon("sparkles", 15)}${L("ULTRA (Efek Penuh)", "ULTRA (Full VFX)")}</button>
-              <button id="set-fx-calm" class="ui-btn ${fx === "calm" ? "ui-btn-primary" : "ui-btn-secondary"}">${L("TENANG (Gerakan Minimal)", "CALM (Minimal Motion)")}</button>
+            <div class="text-xs font-semibold uppercase tracking-wider text-muted">${L("Palet Material Resmi SABLE", "Official SABLE Material Palette")}</div>
+            <div class="flex flex-wrap gap-2">
+              ${paletteSwatches.map((s) => `
+                <div class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-base-300 bg-base-100 text-xs">
+                  <span class="theme-swatch-dot" style="background:${s.hex}"></span>
+                  <span class="font-medium">${s.label}</span>
+                  <span class="font-mono-tech text-[10.5px] text-muted">${s.hex}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-base-300 pt-4">
+            <div class="space-y-2">
+              <div class="text-xs font-semibold uppercase tracking-wider text-muted">${L("Intensitas Animasi &amp; VFX", "Motion &amp; VFX Intensity")}</div>
+              <div class="flex flex-wrap gap-2.5">
+                <button id="set-fx-ultra" class="ui-btn ${fx === "ultra" ? "ui-btn-primary" : "ui-btn-secondary"}">${icon("sparkles", 15)}${L("ULTRA (Efek Penuh)", "ULTRA (Full VFX)")}</button>
+                <button id="set-fx-calm" class="ui-btn ${fx === "calm" ? "ui-btn-primary" : "ui-btn-secondary"}">${L("TENANG (Minimal)", "CALM (Minimal)")}</button>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="text-xs font-semibold uppercase tracking-wider text-muted">${L("Avatar Pet SABLE di Layar", "On-Screen SABLE Pet Avatar")}</div>
+              <div class="flex items-center gap-3">
+                ${renderSableAvatar(36)}
+                <button id="set-pet-on" class="ui-btn ui-btn-sm ${petOn ? "ui-btn-primary" : "ui-btn-secondary"}">${L("Tampilkan", "Show")}</button>
+                <button id="set-pet-off" class="ui-btn ui-btn-sm ${!petOn ? "ui-btn-primary" : "ui-btn-secondary"}">${L("Sembunyikan", "Hide")}</button>
+              </div>
             </div>
           </div>
         </section>
       </div>
     `;
-    root.querySelector("#set-light")?.addEventListener("click", () => {
-      const grp = THEME_BRANDS.find((b) => b.brand === currentDef.brand) ?? THEME_BRANDS[0];
-      ctx.setTheme(grp.lightId);
-    });
-    root.querySelector("#set-dark")?.addEventListener("click", () => {
-      const grp = THEME_BRANDS.find((b) => b.brand === currentDef.brand) ?? THEME_BRANDS[0];
-      ctx.setTheme(grp.darkId);
-    });
     root.querySelectorAll<HTMLButtonElement>("[data-theme-pick]").forEach((btn) => {
       btn.addEventListener("click", (ev) => {
         const next = btn.dataset.themePick as ThemeId;
@@ -123,12 +123,20 @@ export function renderSettingsView(root: HTMLElement, id: NavId, ctx: AppRuntime
       setFxMode("ultra");
       syncHdrFx();
       const me = ev as MouseEvent;
-      triggerImpactBurst(me.clientX, me.clientY, "cyan", "SAKUGA ULTRA");
+      triggerImpactBurst(me.clientX, me.clientY, "cyan", "SABLE ULTRA");
       renderSettingsView(root, id, ctx);
     });
     root.querySelector("#set-fx-calm")?.addEventListener("click", () => {
       setFxMode("calm");
       syncHdrFx();
+      renderSettingsView(root, id, ctx);
+    });
+    root.querySelector("#set-pet-on")?.addEventListener("click", () => {
+      setSablePetEnabled(true);
+      renderSettingsView(root, id, ctx);
+    });
+    root.querySelector("#set-pet-off")?.addEventListener("click", () => {
+      setSablePetEnabled(false);
       renderSettingsView(root, id, ctx);
     });
     return;
@@ -202,12 +210,12 @@ export function renderSettingsView(root: HTMLElement, id: NavId, ctx: AppRuntime
   }
 
   if (id === "settings-about") {
-    const activeBrand = getThemeDef(ctx.theme()).brand;
     root.innerHTML = `
       <div class="bento-card p-5 space-y-4 max-w-3xl">
         <div class="flex items-start gap-3">
           <div class="text-primary flex items-center gap-2">
-            ${activeBrand === "classic" ? renderVaultCrestSvg(52) : `${renderThemeBrandMark(activeBrand, 52)}${renderThemeGfnEmblem(activeBrand, 32)}`}
+            ${renderThemeBrandMark("sable", 52)}
+            ${renderThemeGfnEmblem("sable", 32)}
           </div>
           <div>
             <h1 class="text-xl font-semibold">${L("Tentang Multi Rar v2.0 (Edisi NIST Post-Quantum)", "About Multi Rar v2.0 (NIST Post-Quantum Edition)")}</h1>
@@ -249,7 +257,7 @@ export function renderSettingsView(root: HTMLElement, id: NavId, ctx: AppRuntime
         <section class="bento-card p-5 space-y-4">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="flex items-start gap-3">
-              <div class="text-primary">${renderVaultCrestSvg(54)}</div>
+              <div class="text-primary">${renderThemeGfnEmblem("sable", 54)}</div>
               <div>
                 <span class="manga-kicker mb-1">${icon("shield-check", 12)}${L("Kriptografi Post-Quantum NIST", "NIST Post-Quantum Cryptography")}</span>
                 <h1 class="text-xl font-semibold">${L("Pusat Keamanan Aplikasi &amp; Brankas", "Application &amp; Vault Security Center")}</h1>

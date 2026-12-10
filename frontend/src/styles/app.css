@@ -2,141 +2,21 @@
 @plugin "daisyui" {
   themes: false;
 }
-@plugin "daisyui/theme" {
-  name: "multirar-light";
-  default: true;
-  prefersdark: false;
-  color-scheme: light;
 
-  --color-base-100: #f4f6fa;
-  --color-base-200: #ffffff;
-  --color-base-300: #dde2eb;
-  --color-base-content: #12161f;
-  --color-primary: #0066cc;
-  --color-primary-content: #ffffff;
-  --color-secondary: #0f766e;
-  --color-secondary-content: #ffffff;
-  --color-accent: #b45309;
-  --color-accent-content: #ffffff;
-  --color-neutral: #2b3445;
-  --color-neutral-content: #f5f7fa;
-  --color-info: #0a63b8;
-  --color-info-content: #ffffff;
-  --color-success: #15803d;
-  --color-success-content: #ffffff;
-  --color-warning: #b45309;
-  --color-warning-content: #ffffff;
-  --color-error: #c62828;
-  --color-error-content: #ffffff;
-
-  --radius-selector: 0.5rem;
-  --radius-field: 0.5rem;
-  --radius-box: 0.75rem;
-  --size-selector: 0.25rem;
-  --size-field: 0.25rem;
-  --border: 1px;
-  --depth: 0;
-  --noise: 0;
-}
-
-@plugin "daisyui/theme" {
-  name: "multirar-dark";
-  default: false;
-  prefersdark: true;
-  color-scheme: dark;
-
-  --color-base-100: #0e121b;
-  --color-base-200: #151a24;
-  --color-base-300: #2a3242;
-  --color-base-content: #e8ecf4;
-  --color-primary: #0a6ee8;
-  --color-primary-content: #ffffff;
-  --color-secondary: #0e8277;
-  --color-secondary-content: #ffffff;
-  --color-accent: #d97706;
-  --color-accent-content: #14100a;
-  --color-neutral: #232b3a;
-  --color-neutral-content: #e8ecf4;
-  --color-info: #3b8df0;
-  --color-info-content: #06101f;
-  --color-success: #3fbf6a;
-  --color-success-content: #05140b;
-  --color-warning: #e0a030;
-  --color-warning-content: #1a1203;
-  --color-error: #f0605d;
-  --color-error-content: #1c0606;
-
-  --radius-selector: 0.5rem;
-  --radius-field: 0.5rem;
-  --radius-box: 0.75rem;
-  --size-selector: 0.25rem;
-  --size-field: 0.25rem;
-  --border: 1px;
-  --depth: 0;
-  --noise: 0;
-}
-
-[data-theme="multirar-light"] {
-  --mr-card-border: rgba(18, 22, 31, 0.22);
-  --mr-ink-border: #171e2e;
-  --mr-card-shadow: 3px 3px 0px rgba(18, 22, 31, 0.14), 0 8px 20px -8px rgba(15, 23, 42, 0.08);
-  --mr-glass: rgba(246, 248, 252, 0.84);
-  --mr-glass-border: rgba(18, 22, 31, 0.14);
-  --mr-btn2-bg: #ffffff;
-  --mr-btn2-hover: #edf3fb;
-  --mr-btn2-border: rgba(18, 22, 31, 0.24);
-  --mr-btn2-shadow: 2px 2px 0px rgba(18, 22, 31, 0.12);
-  --mr-hover: rgba(0, 102, 204, 0.07);
-  --mr-nav-text: #222b3d;
-  --mr-nav-active-bg: rgba(0, 102, 204, 0.14);
-  --mr-nav-active-text: #004799;
-  --mr-seg-bg: rgba(15, 23, 42, 0.075);
-  --mr-seg-active: #ffffff;
-  --mr-muted: #505b70;
-  --mr-accent: #0066cc;
-  --mr-sakuga-cyan: #0099cc;
-  --mr-sakuga-crimson: #e11d48;
-  --mr-sakuga-gold: #d97706;
-  --mr-danger-bg: rgba(198, 40, 40, 0.09);
-  --mr-danger-text: #b71c1c;
-  --mr-danger-border: rgba(198, 40, 40, 0.34);
-  --mr-scroll: rgba(90, 100, 119, 0.35);
-  --mr-pdf-stage: #dfe4ed;
-  --mr-pdf-rail: #f7f9fc;
-}
-
-[data-theme="multirar-dark"] {
-  --mr-card-border: rgba(96, 190, 255, 0.22);
-  --mr-ink-border: rgba(0, 210, 255, 0.36);
-  --mr-card-shadow: 4px 4px 0px rgba(0, 0, 0, 0.62), 0 0 26px -10px rgba(0, 210, 255, 0.2);
-  --mr-glass: rgba(13, 18, 28, 0.86);
-  --mr-glass-border: rgba(96, 190, 255, 0.16);
-  --mr-btn2-bg: #182030;
-  --mr-btn2-hover: #212c42;
-  --mr-btn2-border: rgba(96, 190, 255, 0.26);
-  --mr-btn2-shadow: 2px 2px 0px rgba(0, 0, 0, 0.55);
-  --mr-hover: rgba(0, 210, 255, 0.09);
-  --mr-nav-text: #ced7e6;
-  --mr-nav-active-bg: rgba(0, 180, 255, 0.2);
-  --mr-nav-active-text: #ffffff;
-  --mr-seg-bg: rgba(255, 255, 255, 0.075);
-  --mr-seg-active: #233048;
-  --mr-muted: #98a6be;
-  --mr-accent: #00d2ff;
-  --mr-sakuga-cyan: #00d2ff;
-  --mr-sakuga-crimson: #ff3355;
-  --mr-sakuga-gold: #ffb800;
-  --mr-danger-bg: rgba(240, 96, 93, 0.14);
-  --mr-danger-text: #ff8c89;
-  --mr-danger-border: rgba(240, 96, 93, 0.38);
-  --mr-scroll: rgba(150, 162, 185, 0.35);
-  --mr-pdf-stage: #090c12;
-  --mr-pdf-rail: #121722;
+/* MultiRar — SABLE Brand Design Tokens (Tauri v2 / Windows 11 Fluent) */
+:root {
+  --mr-pbt-white: #F2F4F8;
+  --mr-planar-shade: #C8D1DF;
+  --mr-deep-carbon: #14161C;
+  --mr-graphite-frame: #2B303D;
+  --mr-forge-vermilion: #E84A27;
+  --mr-mica-indigo: #4E5CE6;
+  --mr-optic-cyan: #5CE1FF;
 }
 
 @plugin "daisyui/theme" {
   name: "sable-light";
-  default: false;
+  default: true;
   prefersdark: false;
   color-scheme: light;
 
@@ -148,7 +28,7 @@
   --color-primary-content: #ffffff;
   --color-secondary: #087f9c;
   --color-secondary-content: #ffffff;
-  --color-accent: #d63c1a;
+  --color-accent: #e84a27;
   --color-accent-content: #ffffff;
   --color-neutral: #2b303d;
   --color-neutral-content: #f2f4f8;
@@ -174,7 +54,7 @@
 @plugin "daisyui/theme" {
   name: "sable-dark";
   default: false;
-  prefersdark: false;
+  prefersdark: true;
   color-scheme: dark;
 
   --color-base-100: #181b22;
@@ -197,80 +77,6 @@
   --color-warning-content: #1a1203;
   --color-error: #f26444;
   --color-error-content: #1f0703;
-
-  --radius-selector: 0.5rem;
-  --radius-field: 0.5rem;
-  --radius-box: 0.75rem;
-  --size-selector: 0.25rem;
-  --size-field: 0.25rem;
-  --border: 1px;
-  --depth: 0;
-  --noise: 0;
-}
-
-@plugin "daisyui/theme" {
-  name: "vesper-light";
-  default: false;
-  prefersdark: false;
-  color-scheme: light;
-
-  --color-base-100: #f4f5f8;
-  --color-base-200: #ffffff;
-  --color-base-300: #dce0ec;
-  --color-base-content: #12141a;
-  --color-primary: #8500db;
-  --color-primary-content: #ffffff;
-  --color-secondary: #0089a7;
-  --color-secondary-content: #ffffff;
-  --color-accent: #d40066;
-  --color-accent-content: #ffffff;
-  --color-neutral: #25293a;
-  --color-neutral-content: #f8fafc;
-  --color-info: #0284c7;
-  --color-info-content: #ffffff;
-  --color-success: #15803d;
-  --color-success-content: #ffffff;
-  --color-warning: #b45309;
-  --color-warning-content: #ffffff;
-  --color-error: #c81e4b;
-  --color-error-content: #ffffff;
-
-  --radius-selector: 0.5rem;
-  --radius-field: 0.5rem;
-  --radius-box: 0.75rem;
-  --size-selector: 0.25rem;
-  --size-field: 0.25rem;
-  --border: 1px;
-  --depth: 0;
-  --noise: 0;
-}
-
-@plugin "daisyui/theme" {
-  name: "vesper-dark";
-  default: false;
-  prefersdark: false;
-  color-scheme: dark;
-
-  --color-base-100: #12141a;
-  --color-base-200: #1b1f2b;
-  --color-base-300: #25293a;
-  --color-base-content: #f8fafc;
-  --color-primary: #9d00ff;
-  --color-primary-content: #ffffff;
-  --color-secondary: #00e5ff;
-  --color-secondary-content: #09131a;
-  --color-accent: #ff007a;
-  --color-accent-content: #ffffff;
-  --color-neutral: #25293a;
-  --color-neutral-content: #f8fafc;
-  --color-info: #00e5ff;
-  --color-info-content: #09131a;
-  --color-success: #10e58c;
-  --color-success-content: #041d12;
-  --color-warning: #ffb800;
-  --color-warning-content: #191202;
-  --color-error: #ff3377;
-  --color-error-content: #ffffff;
 
   --radius-selector: 0.5rem;
   --radius-field: 0.5rem;
@@ -342,68 +148,8 @@
   --icon-adaptive-filter: drop-shadow(0 0 4px rgba(92, 225, 255, 0.36));
 }
 
-[data-theme="vesper-light"] {
-  --mr-card-border: rgba(18, 20, 26, 0.18);
-  --mr-ink-border: #25293a;
-  --mr-card-shadow: 3px 3px 0px rgba(18, 20, 26, 0.14), 0 8px 20px -8px rgba(157, 0, 255, 0.14);
-  --mr-glass: rgba(248, 250, 252, 0.88);
-  --mr-glass-border: rgba(18, 20, 26, 0.13);
-  --mr-btn2-bg: #ffffff;
-  --mr-btn2-hover: #f2ecfa;
-  --mr-btn2-border: rgba(37, 41, 58, 0.24);
-  --mr-btn2-shadow: 2px 2px 0px rgba(18, 20, 26, 0.11);
-  --mr-hover: rgba(157, 0, 255, 0.075);
-  --mr-nav-text: #25293a;
-  --mr-nav-active-bg: rgba(157, 0, 255, 0.13);
-  --mr-nav-active-text: #6e00b8;
-  --mr-seg-bg: rgba(18, 20, 26, 0.075);
-  --mr-seg-active: #ffffff;
-  --mr-muted: #475569;
-  --mr-accent: #8500db;
-  --mr-sakuga-cyan: #0089a7;
-  --mr-sakuga-crimson: #d40066;
-  --mr-sakuga-gold: #b45309;
-  --mr-danger-bg: rgba(212, 0, 102, 0.09);
-  --mr-danger-text: #a80050;
-  --mr-danger-border: rgba(212, 0, 102, 0.32);
-  --mr-scroll: rgba(71, 85, 105, 0.35);
-  --mr-pdf-stage: #e3e6f0;
-  --mr-pdf-rail: #f8fafc;
-  --icon-adaptive-filter: drop-shadow(0 2px 4px rgba(18, 20, 26, 0.22));
-}
-
-[data-theme="vesper-dark"] {
-  --mr-card-border: rgba(157, 0, 255, 0.28);
-  --mr-ink-border: rgba(0, 229, 255, 0.38);
-  --mr-card-shadow: 4px 4px 0px rgba(7, 8, 12, 0.72), 0 0 18px -6px rgba(157, 0, 255, 0.35);
-  --mr-glass: rgba(18, 20, 26, 0.88);
-  --mr-glass-border: rgba(157, 0, 255, 0.22);
-  --mr-btn2-bg: #1f2433;
-  --mr-btn2-hover: #293045;
-  --mr-btn2-border: rgba(157, 0, 255, 0.32);
-  --mr-btn2-shadow: 2px 2px 0px rgba(7, 8, 12, 0.6);
-  --mr-hover: rgba(157, 0, 255, 0.12);
-  --mr-nav-text: #cbd5e1;
-  --mr-nav-active-bg: rgba(157, 0, 255, 0.22);
-  --mr-nav-active-text: #ffffff;
-  --mr-seg-bg: rgba(248, 250, 252, 0.08);
-  --mr-seg-active: #2b2242;
-  --mr-muted: #94a3b8;
-  --mr-accent: #c06bff;
-  --mr-sakuga-cyan: #00e5ff;
-  --mr-sakuga-crimson: #ff007a;
-  --mr-sakuga-gold: #ffb800;
-  --mr-danger-bg: rgba(255, 0, 122, 0.14);
-  --mr-danger-text: #ff85bc;
-  --mr-danger-border: rgba(255, 0, 122, 0.42);
-  --mr-scroll: rgba(148, 163, 184, 0.35);
-  --mr-pdf-stage: #0b0d12;
-  --mr-pdf-rail: #161923;
-  --icon-adaptive-filter: drop-shadow(0 0 3px rgba(157, 0, 255, 0.55));
-}
-
-.vesper-logo,
-.sable-logo {
+.sable-logo,
+.sable-avatar {
   display: inline-block;
   filter: var(--icon-adaptive-filter, none);
   user-select: none;
@@ -840,7 +586,8 @@
   width: 3px;
   height: 18px;
   border-radius: 999px;
-  background: var(--mr-accent);
+  background: linear-gradient(180deg, #5ce1ff 0%, #4e5ce6 65%, #e84a27 100%);
+  box-shadow: 0 0 8px rgba(92, 225, 255, 0.45);
   opacity: 0;
   pointer-events: none;
   will-change: transform, opacity;
@@ -1405,4 +1152,211 @@ html[data-pdf-fullscreen="true"] .pdf-studio-shell {
   border-color: var(--mr-accent);
   box-shadow: 0 0 0 2px color-mix(in oklab, var(--mr-accent) 30%, transparent);
   transform: scale(1.06);
+}
+
+/* ============================================================================
+   SABLE PET AVATAR (FLOATING INTERACTIVE COMPANION)
+   ============================================================================ */
+
+#sable-pet-host {
+  position: fixed;
+  right: 18px;
+  bottom: 58px;
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 200ms ease;
+}
+
+#sable-pet-host.hidden {
+  display: none !important;
+}
+
+#sable-pet-host[data-mood="calm"] {
+  opacity: 0.45;
+}
+
+#sable-pet-host[data-mood="calm"]:hover {
+  opacity: 0.95;
+}
+
+#sable-pet-host[data-docked="true"] .sable-pet-stage,
+#sable-pet-host[data-docked="true"] .sable-pet-bubble {
+  display: none;
+}
+
+#sable-pet-host[data-docked="false"] .sable-pet-pill {
+  display: none;
+}
+
+.sable-pet-bubble {
+  max-width: 230px;
+  padding: 7px 11px;
+  border-radius: 12px 12px 2px 12px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  background: var(--color-base-200);
+  color: var(--color-base-content);
+  border: 1.5px solid var(--mr-card-border);
+  box-shadow: var(--mr-card-shadow);
+  opacity: 0;
+  transform: translateY(6px) scale(0.95);
+  transition: opacity 180ms ease, transform 180ms ease;
+  pointer-events: none;
+}
+
+.sable-pet-bubble[data-visible="true"] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.sable-pet-stage {
+  position: relative;
+  pointer-events: auto;
+}
+
+.sable-pet-ctrl {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  z-index: 4;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-base-200);
+  color: var(--mr-muted);
+  border: 1px solid var(--mr-card-border);
+  opacity: 0;
+  transition: opacity 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.sable-pet-stage:hover .sable-pet-ctrl {
+  opacity: 1;
+}
+
+.sable-pet-ctrl:hover {
+  color: var(--mr-forge-vermilion);
+  border-color: var(--mr-forge-vermilion);
+}
+
+.sable-pet-body {
+  position: relative;
+  width: 78px;
+  height: 84px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+  animation: sable-pet-float 3.6s ease-in-out infinite;
+}
+
+.sable-pet-body:active {
+  cursor: grabbing;
+}
+
+#sable-pet-host[data-mood="calm"] .sable-pet-body {
+  animation: none;
+}
+
+.sable-pet-aura {
+  position: absolute;
+  inset: 8px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(92, 225, 255, 0.28) 0%, rgba(78, 92, 230, 0.14) 55%, transparent 75%);
+  filter: blur(4px);
+  opacity: 0.65;
+  transition: opacity 200ms ease, transform 200ms ease;
+  pointer-events: none;
+}
+
+#sable-pet-host[data-mood="working"] .sable-pet-aura {
+  opacity: 1;
+  background: radial-gradient(circle, rgba(232, 74, 39, 0.36) 0%, rgba(92, 225, 255, 0.28) 55%, transparent 75%);
+  animation: sable-pet-pulse 1.1s ease-in-out infinite;
+}
+
+.sable-pet-img {
+  position: relative;
+  z-index: 2;
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 10px rgba(20, 22, 28, 0.32));
+  transition: transform 160ms ease;
+}
+
+.sable-pet-body:hover .sable-pet-img {
+  transform: scale(1.06);
+}
+
+.sable-pet-tag {
+  position: relative;
+  z-index: 3;
+  margin-top: -6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  background: var(--mr-deep-carbon);
+  color: var(--mr-optic-cyan);
+  border: 1px solid rgba(92, 225, 255, 0.45);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.sable-pet-pill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--color-base-200);
+  color: var(--color-base-content);
+  border: 1.5px solid var(--mr-card-border);
+  box-shadow: var(--mr-card-shadow);
+  transition: transform 140ms ease, border-color 140ms ease;
+}
+
+.sable-pet-pill:hover {
+  transform: translateY(-2px);
+  border-color: var(--mr-mica-indigo);
+}
+
+@keyframes sable-pet-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes sable-pet-pulse {
+  0%, 100% {
+    transform: scale(0.96);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sable-pet-body,
+  #sable-pet-host[data-mood="working"] .sable-pet-aura {
+    animation: none !important;
+  }
 }
