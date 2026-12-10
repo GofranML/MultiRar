@@ -11,7 +11,6 @@ import {
   animateToastOut,
   animateViewTransition,
   bindTactileButtons,
-  brandMarkSvg,
 } from "./motion";
 import {
   animateDropzoneConcentration,
@@ -21,18 +20,30 @@ import {
   notifyScrollActivity,
   setFxMode,
   setPdfCalmMode,
+  setSakugaTheme,
   triggerImpactBurst,
   triggerSlashTransition,
 } from "./sakuga";
-import { NAV_GROUPS, type HistoryRecord, type NavId, type ProgressEventPayload, type SystemTelemetry } from "./types";
+import {
+  getThemeDef,
+  getThemeDisplayName,
+  isDarkTheme,
+  loadSavedTheme,
+  renderThemeBrandMark,
+  saveTheme,
+  THEME_BRANDS,
+  THEME_LIST,
+  type ThemeId,
+} from "./themes";
+import { getNavGroups, type HistoryRecord, type NavId, type ProgressEventPayload, type SystemTelemetry } from "./types";
+import { getLang, L, localizeRenderedSubtree, setLang, type AppLang } from "./i18n";
 import { renderDashboard, renderRecentOrFavorites, type AppRuntimeContext } from "./views/home";
 import { renderCompressionView } from "./views/compression";
 import { renderConverterView } from "./views/conversion";
 import { renderViewerEditorView } from "./views/viewer";
+import { renderBgRemoverView } from "./views/bg_remover";
 import { renderOcrView } from "./views/ocr";
 import { renderSettingsView } from "./views/settings";
-
-type Theme = "multirar-light" | "multirar-dark";
 
 interface StartupIntent {
   action: string;
@@ -57,6 +68,7 @@ const NAV_ICONS: Record<NavId, IconName> = {
   "view-audio": "headphones",
   "view-pdf": "file-check",
   "view-text": "code",
+  "bg-remover": "eraser",
   "ocr-workspace": "scan-text",
   "batch-ocr": "layers",
   "ocr-history": "clock",
@@ -70,9 +82,13 @@ const NAV_ICONS: Record<NavId, IconName> = {
   "settings-about": "sparkles",
 };
 
-const NAV_TITLES: Record<string, string> = {};
-NAV_GROUPS.forEach((g) => g.items.forEach((i) => (NAV_TITLES[i.id] = i.label)));
-NAV_TITLES["gfn-archive"] = "GFN Secure Vault";
+function getNavTitle(id: NavId): string {
+  for (const g of getNavGroups()) {
+    const found = g.items.find((i) => i.id === id);
+    if (found) return found.label;
+  }
+  return "Multi Rar";
+}
 
 function resolveNavForPath(path: string): NavId {
   const lower = path.trim().toLowerCase();
@@ -106,7 +122,8 @@ const injectedIntent: StartupIntent | null = (window as unknown as { __MULTIRAR_
   .__MULTIRAR_STARTUP_INTENT__ ?? null;
 
 let currentNav: NavId = resolveNavForStartupIntent(injectedIntent);
-let theme: Theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "multirar-dark" : "multirar-light";
+let theme: ThemeId = loadSavedTheme();
+let outsideDropdownBound = false;
 let activeFiles: string[] = injectedIntent?.paths?.length ? [...injectedIntent.paths] : [];
 let recentFiles: string[] = injectedIntent?.paths?.length ? [...injectedIntent.paths] : [];
 let favorites: string[] = [];
@@ -118,24 +135,58 @@ let sidebarHidden = false;
 function initShell(): void {
   const app = document.getElementById("app");
   if (!app) return;
+  const activeDef = getThemeDef(theme);
   document.documentElement.setAttribute("data-theme", theme);
+  document.documentElement.setAttribute("data-brand", activeDef.brand);
+  setSakugaTheme(theme);
+  const navGroups = getNavGroups();
 
   app.innerHTML = `
-    <header class="h-[52px] shrink-0 border-b glass-toolbar px-3 flex items-center justify-between gap-3">
+    <header class="h-[52px] shrink-0 border-b glass-toolbar px-3 flex items-center justify-between gap-3 relative z-30">
       <div class="flex items-center gap-2.5 min-w-0">
-        <button id="sidebar-toggle" class="ui-btn ui-btn-ghost icon-btn" aria-label="Toggle sidebar (Ctrl+B)" title="Toggle sidebar (Ctrl+B)">${icon("panel-left", 18)}</button>
-        ${brandMarkSvg(24)}
+        <button id="sidebar-toggle" class="ui-btn ui-btn-ghost icon-btn" aria-label="${L("Tampilkan/sembunyikan sidebar (Ctrl+B)", "Toggle sidebar (Ctrl+B)")}" title="${L("Tampilkan/sembunyikan sidebar (Ctrl+B)", "Toggle sidebar (Ctrl+B)")}">${icon("panel-left", 18)}</button>
+        <span id="hdr-brand-mark" class="inline-flex items-center">${renderThemeBrandMark(activeDef.brand, 24)}</span>
         <span class="font-semibold text-sm tracking-tight">Multi Rar</span>
         <span class="text-muted">${icon("chevron-right", 14)}</span>
-        <span id="crumb" class="text-sm font-medium truncate">Dashboard</span>
+        <span id="crumb" class="text-sm font-medium truncate">${L("Dasbor", "Dashboard")}</span>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <span class="toolbar-pill tabular-nums" id="hdr-telem">${icon("cpu", 14)}<span id="hdr-cpu">CPU 0%</span><span aria-hidden="true">·</span>${icon("hard-drive", 14)}<span id="hdr-ram">RAM 0 B</span></span>
-        <button id="hdr-fx-toggle" class="ui-btn ui-btn-sm ui-btn-secondary" title="Toggle WIT x ufotable Sakuga VFX mode">${icon("sparkles", 14)}<span id="hdr-fx-lbl">FX: ${getFxMode().toUpperCase()}</span></button>
-        <button id="hdr-add" class="ui-btn ui-btn-sm ui-btn-secondary" title="Add files (Ctrl+O)">${icon("plus", 15)}Add Files</button>
-        <div class="ui-segmented" role="group" aria-label="Appearance">
-          <button id="theme-light" class="ui-seg" data-active="false" aria-label="Light appearance">${icon("sun", 15)}</button>
-          <button id="theme-dark" class="ui-seg" data-active="false" aria-label="Dark appearance">${icon("moon", 15)}</button>
+        <button id="hdr-fx-toggle" class="ui-btn ui-btn-sm ui-btn-secondary" title="${L("Ubah mode efek visual", "Toggle Sakuga VFX mode")}">${icon("sparkles", 14)}<span id="hdr-fx-lbl">FX: ${getFxMode().toUpperCase()}</span></button>
+        <button id="hdr-add" class="ui-btn ui-btn-sm ui-btn-secondary" title="${L("Tambah file (Ctrl+O)", "Add files (Ctrl+O)")}">${icon("plus", 15)}${L("Tambah File", "Add Files")}</button>
+        <details class="dropdown dropdown-end" id="theme-dropdown">
+          <summary class="ui-btn ui-btn-sm ui-btn-secondary list-none gap-1.5" title="${L("Ganti Tema Aplikasi", "Switch Application Theme")}" aria-label="${L("Pilih Tema", "Select Theme")}">
+            ${icon("palette", 14)}
+            <span id="hdr-theme-swatches" class="hidden sm:inline-flex items-center -space-x-1">
+              ${activeDef.swatches.slice(1, 4).map((c) => `<span class="theme-swatch-dot !w-2.5 !h-2.5" style="background:${c}"></span>`).join("")}
+            </span>
+            <span id="hdr-theme-label" class="font-semibold text-[11.5px]">${escapeHtml(activeDef.badge)}</span>
+            ${icon("chevron-down", 13)}
+          </summary>
+          <div class="dropdown-content bg-base-200 border border-base-300 rounded-box z-50 w-72 p-2.5 shadow-xl mt-2 space-y-2">
+            <div class="px-1.5 pt-0.5 flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-muted">${L("Tema Identitas", "Brand Themes")}</span>
+              <button type="button" id="hdr-theme-settings" class="text-[11px] font-medium text-primary hover:underline">${L("Tampilan →", "Appearance →")}</button>
+            </div>
+            <div class="space-y-1">
+              ${THEME_LIST.map(
+                (t) => `<button type="button" data-pick-theme="${t.id}" class="theme-opt-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left text-xs transition-colors hover:bg-base-300/60" data-active="${t.id === theme}">
+                  <span class="flex items-center -space-x-1">
+                    ${t.swatches.slice(0, 3).map((c) => `<span class="theme-swatch-dot" style="background:${c}"></span>`).join("")}
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block font-semibold truncate">${escapeHtml(L(t.nameId, t.nameEn))}</span>
+                    <span class="block text-[10.5px] text-muted truncate">${escapeHtml(t.badge)} · ${t.mode === "dark" ? L("Gelap", "Dark") : L("Terang", "Light")}</span>
+                  </span>
+                  <span class="theme-opt-check text-primary ${t.id === theme ? "" : "opacity-0"}">${icon("check", 14)}</span>
+                </button>`
+              ).join("")}
+            </div>
+          </div>
+        </details>
+        <div class="ui-segmented" role="group" aria-label="${L("Mode Terang/Gelap", "Light/Dark Mode")}">
+          <button id="theme-light" class="ui-seg" data-active="false" title="${L("Mode terang", "Light mode")}" aria-label="${L("Mode terang", "Light appearance")}">${icon("sun", 15)}</button>
+          <button id="theme-dark" class="ui-seg" data-active="false" title="${L("Mode gelap", "Dark mode")}" aria-label="${L("Mode gelap", "Dark appearance")}">${icon("moon", 15)}</button>
         </div>
       </div>
     </header>
@@ -144,7 +195,7 @@ function initShell(): void {
       <aside id="sidebar" class="w-60 shrink-0 border-r glass-sidebar overflow-y-auto px-3 py-3">
         <nav aria-label="Primary Navigation" class="relative space-y-4 pl-1.5">
           <div id="sidebar-active-pill"></div>
-          ${NAV_GROUPS.map(
+          ${navGroups.map(
             (g) => `<div>
               <div class="px-2.5 pb-1 text-[11px] font-semibold text-muted uppercase tracking-wider">${escapeHtml(g.group)}</div>
               <ul class="space-y-0.5">
@@ -170,11 +221,11 @@ function initShell(): void {
 
     <footer id="progress-footer" class="hidden h-11 shrink-0 border-t glass-toolbar px-4 flex items-center justify-between gap-4 text-xs">
       <div class="flex items-center gap-3 flex-1 min-w-0">
-        <span id="prog-label" class="font-medium truncate">Working...</span>
+        <span id="prog-label" class="font-medium truncate">${L("Memproses...", "Working...")}</span>
         <progress id="prog-bar" class="progress progress-primary w-48" value="0" max="100"></progress>
         <span id="prog-pct" class="font-mono-tech tabular-nums">0%</span>
       </div>
-      <button id="prog-cancel" class="ui-btn ui-btn-sm ui-btn-danger">${icon("x", 14)}Cancel</button>
+      <button id="prog-cancel" class="ui-btn ui-btn-sm ui-btn-danger">${icon("x", 14)}${L("Batal", "Cancel")}</button>
     </footer>
 
     <div id="toast-host" class="fixed bottom-4 right-4 z-40 flex flex-col gap-2"></div>
@@ -199,8 +250,37 @@ function initShell(): void {
     }
     showToast(`Visual FX mode set to ${next.toUpperCase()}.`, "info");
   });
-  document.getElementById("theme-light")?.addEventListener("click", () => setTheme("multirar-light"));
-  document.getElementById("theme-dark")?.addEventListener("click", () => setTheme("multirar-dark"));
+  document.getElementById("theme-light")?.addEventListener("click", () => {
+    const grp = THEME_BRANDS.find((b) => b.brand === getThemeDef(theme).brand) ?? THEME_BRANDS[0];
+    setTheme(grp.lightId);
+  });
+  document.getElementById("theme-dark")?.addEventListener("click", () => {
+    const grp = THEME_BRANDS.find((b) => b.brand === getThemeDef(theme).brand) ?? THEME_BRANDS[0];
+    setTheme(grp.darkId);
+  });
+  document.querySelectorAll<HTMLButtonElement>("[data-pick-theme]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const next = btn.dataset.pickTheme as ThemeId;
+      if (next) {
+        setTheme(next);
+        showToast(`${L("Tema aktif:", "Theme applied:")} ${getThemeDisplayName(next)}`, "info");
+      }
+      document.getElementById("theme-dropdown")?.removeAttribute("open");
+    });
+  });
+  document.getElementById("hdr-theme-settings")?.addEventListener("click", () => {
+    document.getElementById("theme-dropdown")?.removeAttribute("open");
+    navigate("settings-appearance");
+  });
+  if (!outsideDropdownBound) {
+    outsideDropdownBound = true;
+    document.addEventListener("click", (ev) => {
+      const dd = document.getElementById("theme-dropdown");
+      if (dd?.hasAttribute("open") && !(ev.target as HTMLElement | null)?.closest("#theme-dropdown")) {
+        dd.removeAttribute("open");
+      }
+    });
+  }
   document.getElementById("prog-cancel")?.addEventListener("click", async () => {
     if (activeJob) {
       await safeInvoke("cancel_job", { jobId: activeJob.job_id });
@@ -277,10 +357,53 @@ function initShell(): void {
 }
 
 function bindDesktopBehavior(): void {
+  let appZoom = Number(localStorage.getItem("multirar.appZoom") || "1");
+  if (!Number.isFinite(appZoom) || appZoom < 0.65 || appZoom > 2.0) appZoom = 1.0;
+
+  let appZoomToastTimer: number | null = null;
+  const applyAppZoom = async (next: number, showNotice = true) => {
+    const clamped = Math.max(0.65, Math.min(2.0, next));
+    appZoom = clamped;
+    const rounded = Number(clamped.toFixed(2));
+    localStorage.setItem("multirar.appZoom", String(rounded));
+    try {
+      await safeInvoke("window_set_zoom", { zoom: rounded });
+    } catch {
+      document.documentElement.style.zoom = Math.abs(rounded - 1) < 0.01 ? "" : String(rounded);
+    }
+    if (showNotice) {
+      if (appZoomToastTimer !== null) window.clearTimeout(appZoomToastTimer);
+      appZoomToastTimer = window.setTimeout(() => {
+        showToast(`Zoom tampilan: ${Math.round(clamped * 100)}%`, "info");
+      }, 220);
+    }
+  };
+
+  if (Math.abs(appZoom - 1.0) > 0.01) {
+    void safeInvoke("window_set_zoom", { zoom: appZoom }).catch(() => {
+      document.documentElement.style.zoom = String(appZoom);
+    });
+  }
+
   window.addEventListener("contextmenu", (e) => {
     const t = e.target as HTMLElement | null;
     if (!t?.closest("input, textarea, [contenteditable='true'], pre, code, .selectable-text, .textLayer")) e.preventDefault();
   });
+
+  window.addEventListener(
+    "wheel",
+    (e) => {
+      if (!e.ctrlKey) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("#pdf-viewport, [data-zoom-surface='true']")) return;
+      e.preventDefault();
+      const isPinch = Math.abs(e.deltaY) < 45;
+      const next = isPinch ? appZoom * Math.exp(-e.deltaY * 0.014) : appZoom + (e.deltaY < 0 ? 0.1 : -0.1);
+      void applyAppZoom(next);
+    },
+    { passive: false, capture: true }
+  );
+
   window.addEventListener("keydown", (e) => {
     const k = e.key.toLowerCase();
     if (k === "f5" || (e.ctrlKey && k === "r")) {
@@ -288,6 +411,30 @@ function bindDesktopBehavior(): void {
       return;
     }
     if (!e.ctrlKey) return;
+
+    const hasCanvasZoom =
+      currentNav === "view-pdf" ||
+      (currentNav === "view-images" && Boolean(document.querySelector("#img-preview:not(.hidden)"))) ||
+      (currentNav === "bg-remover" && Boolean(document.querySelector("#bgr-canvas-wrap:not(.hidden)")));
+
+    if (!hasCanvasZoom) {
+      if (e.key === "=" || e.key === "+" || e.code === "Equal" || e.code === "NumpadAdd") {
+        e.preventDefault();
+        void applyAppZoom(appZoom + 0.1);
+        return;
+      }
+      if (e.key === "-" || e.key === "_" || e.code === "Minus" || e.code === "NumpadSubtract") {
+        e.preventDefault();
+        void applyAppZoom(appZoom - 0.1);
+        return;
+      }
+      if (e.key === "0" || e.code === "Digit0" || e.code === "Numpad0") {
+        e.preventDefault();
+        void applyAppZoom(1.0);
+        return;
+      }
+    }
+
     const routes: Record<string, NavId> = {
       "1": "dashboard",
       "2": "gfn-archive",
@@ -353,19 +500,46 @@ async function pollTelemetry(): Promise<void> {
 }
 
 function syncThemeButtons(): void {
-  document.getElementById("theme-light")?.setAttribute("data-active", String(theme === "multirar-light"));
-  document.getElementById("theme-dark")?.setAttribute("data-active", String(theme === "multirar-dark"));
+  const def = getThemeDef(theme);
+  const dark = isDarkTheme(theme);
+  document.getElementById("theme-light")?.setAttribute("data-active", String(!dark));
+  document.getElementById("theme-dark")?.setAttribute("data-active", String(dark));
+  const lbl = document.getElementById("hdr-theme-label");
+  if (lbl) lbl.textContent = def.badge;
+  const swatches = document.getElementById("hdr-theme-swatches");
+  if (swatches) {
+    swatches.innerHTML = def.swatches
+      .slice(1, 4)
+      .map((c) => `<span class="theme-swatch-dot !w-2.5 !h-2.5" style="background:${c}"></span>`)
+      .join("");
+  }
+  const brandMark = document.getElementById("hdr-brand-mark");
+  if (brandMark) brandMark.innerHTML = renderThemeBrandMark(def.brand, 24);
+  document.querySelectorAll<HTMLButtonElement>("[data-pick-theme]").forEach((btn) => {
+    const active = btn.dataset.pickTheme === theme;
+    btn.setAttribute("data-active", String(active));
+    btn.classList.toggle("bg-primary/10", active);
+    const chk = btn.querySelector(".theme-opt-check");
+    if (chk) chk.classList.toggle("opacity-0", !active);
+  });
 }
 
-function setTheme(next: Theme): void {
+function setTheme(next: ThemeId): void {
   if (next === theme) return;
   theme = next;
+  saveTheme(next);
+  const def = getThemeDef(next);
   const root = document.documentElement;
   root.classList.add("no-transitions");
   root.setAttribute("data-theme", next);
+  root.setAttribute("data-brand", def.brand);
+  setSakugaTheme(next);
   syncThemeButtons();
   void getComputedStyle(root).opacity;
   requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("no-transitions")));
+  if (currentNav === "settings-appearance" || currentNav === "settings-about") {
+    renderCurrentView(false);
+  }
 }
 
 function addRecent(p: string): void {
@@ -412,12 +586,13 @@ function navigate(id: NavId): void {
   currentNav = id;
   setPdfCalmMode(id === "view-pdf");
   if (prev !== id && id !== "view-pdf") {
+    const vfx = getThemeDef(theme).vfx;
     const accent =
       id === "gfn-archive" || id === "settings-security"
-        ? "#ffb800"
+        ? vfx.gfnSlashAccent
         : id === "ocr-workspace" || id === "batch-ocr"
-          ? "#10e58c"
-          : "#00d2ff";
+          ? vfx.ocrSlashAccent
+          : vfx.defaultSlashAccent;
     triggerSlashTransition(accent);
   }
   renderCurrentView(false);
@@ -428,7 +603,7 @@ function renderCurrentView(initial: boolean): void {
     b.dataset.active = String(b.dataset.nav === currentNav);
   });
   const crumb = document.getElementById("crumb");
-  if (crumb) crumb.textContent = NAV_TITLES[currentNav] ?? "Multi Rar";
+  if (crumb) crumb.textContent = getNavTitle(currentNav);
   const btn = activeNavButton();
   btn?.scrollIntoView({ block: "nearest" });
   animateSidebarIndicator(document.getElementById("sidebar-active-pill"), btn, initial);
@@ -456,6 +631,13 @@ function renderCurrentView(initial: boolean): void {
     telemetry: () => latestTelemetry,
     theme: () => theme,
     setTheme,
+    language: () => getLang(),
+    setLanguage: (lang: AppLang) => {
+      setLang(lang);
+      void safeInvoke("set_app_language", { lang }).catch(() => {});
+      initShell();
+      showToast(L("Bahasa aplikasi diperbarui.", "Application language updated."), "success");
+    },
     showToast,
   };
 
@@ -475,6 +657,8 @@ function renderCurrentView(initial: boolean): void {
     currentNav === "view-text"
   ) {
     renderViewerEditorView(stage, currentNav, ctx);
+  } else if (currentNav === "bg-remover") {
+    renderBgRemoverView(stage, ctx);
   } else if (currentNav === "ocr-workspace" || currentNav === "batch-ocr" || currentNav === "ocr-history") {
     renderOcrView(stage, currentNav, ctx);
   } else {
@@ -482,6 +666,7 @@ function renderCurrentView(initial: boolean): void {
   }
 
   void baseName;
+  localizeRenderedSubtree(stage);
   stage.scrollTop = 0;
   if (currentNav !== "view-pdf") {
     animateViewTransition(stage);

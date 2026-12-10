@@ -174,6 +174,7 @@ export function renderPdfStudio(root: HTMLElement, ctx: AppRuntimeContext): void
   let activePassword: string | null = null;
   let editModeActive = false;
   let editBoxes: EditableBox[] = [];
+  let selectedBoxId: string | null = null;
   let destroyed = false;
 
   let pageObserver: IntersectionObserver | null = null;
@@ -316,6 +317,7 @@ export function renderPdfStudio(root: HTMLElement, ctx: AppRuntimeContext): void
             <select id="pdf-zoom-select" disabled class="select select-bordered select-xs w-28" aria-label="Zoom level">
               <option value="fit-width" selected>Fit Width</option>
               <option value="fit-page">Fit Page</option>
+              <option id="pdf-zoom-custom" value="custom" hidden>100%</option>
               <option value="0.5">50%</option>
               <option value="0.75">75%</option>
               <option value="1">100%</option>
@@ -353,19 +355,6 @@ export function renderPdfStudio(root: HTMLElement, ctx: AppRuntimeContext): void
             <button id="pdf-find-next" class="ui-btn ui-btn-sm ui-btn-ghost icon-btn" disabled title="Next match">${icon("chevron-right", 14)}</button>
           </div>
           <button id="pdf-toggle-right" class="ui-btn ui-btn-sm ui-btn-secondary" title="Toggle PDF Tools Drawer">${icon("sliders", 14)}Tools</button>
-        </div>
-      </div>
-
-      <!-- Contextual Acrobat-Style In-Place Edit PDF Bar -->
-      <div id="pdf-edit-subbar" class="hidden pdf-edit-subbar">
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="text-primary">${icon("edit-3", 14)}</span>
-          <span id="pdf-edit-status" class="font-medium truncate">Edit PDF Mode: Click any detected text block to edit directly on the page, or click empty space to insert text.</span>
-        </div>
-        <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-          <button id="pdf-edit-run-ocr" class="ui-btn ui-btn-sm ui-btn-secondary" title="Run single-page Neural OCR to detect editable boxes on scanned pages">${icon("scan-text", 13)}Scan Page with Neural OCR</button>
-          <button id="pdf-edit-apply" class="ui-btn ui-btn-sm ui-btn-primary" disabled>${icon("circle-check", 13)}Apply Edits (0)</button>
-          <button id="pdf-edit-cancel" class="ui-btn ui-btn-sm ui-btn-ghost">${icon("x", 13)}Exit Edit</button>
         </div>
       </div>
 
@@ -428,6 +417,36 @@ export function renderPdfStudio(root: HTMLElement, ctx: AppRuntimeContext): void
           <div class="flex items-center justify-between border-b border-base-300/60 pb-2">
             <span class="font-semibold text-[13px]">PDF Tools</span>
             <span id="pdf-dirty-badge" class="hidden px-2 py-0.5 rounded-full bg-warning/15 text-warning text-[10px] font-medium">Unsaved</span>
+          </div>
+
+          <div id="pdf-edit-panel" class="hidden pdf-edit-panel space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-primary flex items-center gap-1.5">${icon("edit-3", 12)}Editor Teks PDF</span>
+              <button id="pdf-edit-cancel" class="ui-btn ui-btn-sm ui-btn-ghost">${icon("circle-check", 13)}Selesai</button>
+            </div>
+            <p id="pdf-edit-status" class="text-[11px] text-muted leading-snug">Klik teks pada halaman untuk mengedit, atau klik area kosong untuk menambah teks baru.</p>
+
+            <div id="pdf-active-box-editor" class="hidden space-y-2 p-2.5 rounded-lg bg-base-100 border border-base-300">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold">Teks Terpilih</span>
+                <label class="flex items-center gap-1 text-[11px] text-muted">
+                  <span>Ukuran:</span>
+                  <input id="pdf-box-fontsize" type="number" min="6" max="72" value="11" class="input input-bordered input-xs w-14 text-center font-mono-tech" />
+                  <span>pt</span>
+                </label>
+              </div>
+              <textarea id="pdf-box-textarea" rows="3" class="textarea textarea-bordered w-full text-xs leading-snug" placeholder="Ketik teks pengganti di sini..."></textarea>
+              <div class="flex justify-between gap-1.5">
+                <button id="pdf-box-clear" class="ui-btn ui-btn-sm ui-btn-ghost text-error">${icon("trash", 12)}Hapus Teks</button>
+                <button id="pdf-box-revert" class="ui-btn ui-btn-sm ui-btn-ghost">Reset</button>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <button id="pdf-edit-apply-save" class="ui-btn ui-btn-sm ui-btn-teal w-full" disabled>${icon("save", 13)}Terapkan &amp; Simpan PDF (0)</button>
+              <button id="pdf-edit-apply" class="ui-btn ui-btn-sm ui-btn-primary w-full" disabled>${icon("circle-check", 13)}Terapkan ke Pratinjau (0)</button>
+              <button id="pdf-edit-run-ocr" class="ui-btn ui-btn-sm ui-btn-secondary w-full" title="Jalankan Neural OCR pada halaman aktif untuk mendeteksi teks hasil pindaian">${icon("scan-text", 13)}Pindai Halaman (OCR)</button>
+            </div>
           </div>
 
           <div class="space-y-2">
@@ -493,10 +512,15 @@ export function renderPdfStudio(root: HTMLElement, ctx: AppRuntimeContext): void
   const opLogEl = root.querySelector<HTMLElement>("#pdf-op-log")!;
   const scrollProgressEl = root.querySelector<HTMLElement>("#pdf-scroll-progress")!;
   const floatingHudEl = root.querySelector<HTMLElement>("#pdf-floating-hud")!;
-  const editSubbar = root.querySelector<HTMLElement>("#pdf-edit-subbar")!;
+  const editSubbar = root.querySelector<HTMLElement>("#pdf-edit-panel")!;
   const editStatusEl = root.querySelector<HTMLElement>("#pdf-edit-status")!;
   const editApplyBtn = root.querySelector<HTMLButtonElement>("#pdf-edit-apply")!;
+  const editApplySaveBtn = root.querySelector<HTMLButtonElement>("#pdf-edit-apply-save")!;
+  const activeBoxEditor = root.querySelector<HTMLElement>("#pdf-active-box-editor")!;
+  const boxTextarea = root.querySelector<HTMLTextAreaElement>("#pdf-box-textarea")!;
+  const boxFontSize = root.querySelector<HTMLInputElement>("#pdf-box-fontsize")!;
   const editModeBtn = root.querySelector<HTMLButtonElement>("#pdf-edit-mode-btn")!;
+  const zoomCustomOpt = root.querySelector<HTMLOptionElement>("#pdf-zoom-custom")!;
 
   const logOp = (msg: string) => {
     opLogEl.textContent = msg;
@@ -585,12 +609,30 @@ export function renderPdfStudio(root: HTMLElement, ctx: AppRuntimeContext): void
   const syncEditApplyButton = () => {
     const count = editBoxes.filter((b) => b.edited).length;
     editApplyBtn.disabled = count === 0;
-    editApplyBtn.innerHTML = `${icon("circle-check", 13)}Apply Edits (${count})`;
+    editApplySaveBtn.disabled = count === 0;
+    editApplyBtn.innerHTML = `${icon("circle-check", 13)}Terapkan ke Pratinjau (${count})`;
+    editApplySaveBtn.innerHTML = `${icon("save", 13)}Terapkan &amp; Simpan PDF (${count})`;
+  };
+
+  const selectEditBox = (box: EditableBox | null) => {
+    selectedBoxId = box ? box.id : null;
+    pagesHost.querySelectorAll<HTMLElement>(".pdf-edit-box").forEach((el) => {
+      el.dataset.selected = String(el.dataset.boxId === selectedBoxId);
+    });
+    if (!box) {
+      activeBoxEditor.classList.add("hidden");
+      return;
+    }
+    activeBoxEditor.classList.remove("hidden");
+    boxTextarea.value = box.currentText;
+    boxFontSize.value = String(Math.max(6, Math.round(box.fontSizePt)));
+    boxTextarea.focus();
   };
 
   const clearEditLayers = () => {
     pagesHost.querySelectorAll(".pdf-edit-layer").forEach((el) => el.remove());
     editBoxes = [];
+    selectEditBox(null);
     syncEditApplyButton();
   };
 
@@ -599,12 +641,31 @@ export function renderPdfStudio(root: HTMLElement, ctx: AppRuntimeContext): void
     editSubbar.classList.toggle("hidden", !active);
     editModeBtn.classList.toggle("ui-btn-primary", active);
     editModeBtn.classList.toggle("ui-btn-teal", !active);
+    editModeBtn.innerHTML = active
+      ? `${icon("edit-3", 14)}<span>Editing PDF</span>`
+      : `${icon("edit-3", 14)}<span>Edit PDF</span>`;
+    if (active && !rightOpen) {
+      rightOpen = true;
+      rightRail.classList.remove("hidden");
+    }
     if (!active) {
       clearEditLayers();
       return;
     }
     setActiveTool("pointer");
     await populateEditBoxesForPage(currentPage, false);
+    if (pdfDoc) {
+      const toPrep: number[] = [];
+      for (let p = 1; p <= pageCount; p++) {
+        if (p !== currentPage && (pageCount <= 15 || renderedPageScale.has(p))) {
+          toPrep.push(p);
+        }
+      }
+      for (const p of toPrep) {
+        if (!editModeActive || destroyed) break;
+        await populateEditBoxesForPage(p, false);
+      }
+    }
   };
 
   const setActiveTool = (tool: MarkupTool) => {
@@ -684,6 +745,8 @@ export function renderPdfStudio(root: HTMLElement, ctx: AppRuntimeContext): void
 
     const ctx2d = canvas.getContext("2d", { alpha: false });
     if (!ctx2d) return;
+    ctx2d.fillStyle = "#ffffff";
+    ctx2d.fillRect(0, 0, canvas.width, canvas.height);
 
     const renderTask = page.render({
       canvasContext: ctx2d,
@@ -705,6 +768,9 @@ export function renderPdfStudio(root: HTMLElement, ctx: AppRuntimeContext): void
 
     renderedPageScale.set(pageNum, effectiveScale);
     animatePdfPageScrollReveal(sheet);
+    if (editModeActive && !editBoxes.some((b) => b.page === pageNum)) {
+      void populateEditBoxesForPage(pageNum, false);
+    }
 
     // Defer TextLayer span DOM creation by one frame so rapid scrolling never stalls on DOM layout!
     const expectedScale = effectiveScale;
@@ -751,6 +817,8 @@ export function renderPdfStudio(root: HTMLElement, ctx: AppRuntimeContext): void
 
     const c2d = canvas.getContext("2d", { alpha: false });
     if (!c2d) return;
+    c2d.fillStyle = "#ffffff";
+    c2d.fillRect(0, 0, canvas.width, canvas.height);
     const task = page.render({
       canvasContext: c2d,
       viewport: vp,
@@ -779,42 +847,22 @@ export function renderPdfStudio(root: HTMLElement, ctx: AppRuntimeContext): void
     const mountBoxNode = (box: EditableBox) => {
       const boxEl = document.createElement("div");
       boxEl.className = "pdf-edit-box";
+      boxEl.dataset.boxId = box.id;
       boxEl.dataset.edited = String(box.edited);
+      boxEl.dataset.selected = String(box.id === selectedBoxId);
       boxEl.style.left = `${box.x}px`;
       boxEl.style.top = `${box.y}px`;
       boxEl.style.width = `${Math.max(28, box.width)}px`;
       boxEl.style.height = `${Math.max(16, box.height)}px`;
-      boxEl.title = "Click to edit this text directly on the PDF page";
-
-      const openInlineEditor = () => {
-        if (boxEl.querySelector("textarea")) return;
-        const ta = document.createElement("textarea");
-        ta.className = "pdf-edit-textarea";
-        ta.value = box.currentText;
-        ta.style.fontSize = `${Math.max(9, Math.round(box.fontSizePt * effectiveScale))}px`;
-        boxEl.innerHTML = "";
-        boxEl.appendChild(ta);
-        ta.focus();
-        ta.select();
-
-        ta.addEventListener("input", () => {
-          box.currentText = ta.value;
-          box.edited = box.isNew ? ta.value.trim().length > 0 : ta.value !== box.originalText;
-          boxEl.dataset.edited = String(box.edited);
-          syncEditApplyButton();
-        });
-        ta.addEventListener("mousedown", (e) => e.stopPropagation());
-        ta.addEventListener("click", (e) => e.stopPropagation());
-      };
-
-      if (box.edited || box.isNew) {
-        openInlineEditor();
-      } else {
-        boxEl.addEventListener("click", (ev) => {
-          ev.stopPropagation();
-          openInlineEditor();
-        });
+      boxEl.title = "Klik untuk mengedit teks ini";
+      if (box.edited) {
+        boxEl.style.fontSize = `${Math.max(8, Math.round(box.fontSizePt * effectiveScale))}px`;
+        boxEl.textContent = box.currentText;
       }
+      boxEl.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        selectEditBox(box);
+      });
       layer.appendChild(boxEl);
     };
 
@@ -832,7 +880,7 @@ export function renderPdfStudio(root: HTMLElement, ctx: AppRuntimeContext): void
         y,
         width: Math.min(220, Math.max(120, rect.width - x - 12)),
         height: Math.max(22, Math.round(16 * effectiveScale)),
-        fontSizePt: 12,
+        fontSizePt: 11,
         originalText: "",
         currentText: "",
         edited: false,
@@ -840,6 +888,7 @@ export function renderPdfStudio(root: HTMLElement, ctx: AppRuntimeContext): void
       };
       editBoxes.push(newBox);
       mountBoxNode(newBox);
+      selectEditBox(newBox);
     });
 
     sheet.appendChild(layer);
@@ -1430,6 +1479,7 @@ export function renderPdfStudio(root: HTMLElement, ctx: AppRuntimeContext): void
     editSubbar.classList.add("hidden");
     editModeBtn.classList.remove("ui-btn-primary");
     editModeBtn.classList.add("ui-btn-teal");
+    editModeBtn.innerHTML = `${icon("edit-3", 14)}<span>Edit PDF</span>`;
     clearEditLayers();
 
     ctx.addRecent(p);
@@ -1490,8 +1540,18 @@ export function renderPdfStudio(root: HTMLElement, ctx: AppRuntimeContext): void
   const applyZoom = async (next: ZoomMode) => {
     zoomMode = next;
     if (typeof next === "number") {
-      zoomSelect.value = [0.5, 0.75, 1, 1.25, 1.5, 2, 3].includes(next) ? String(next) : String(zoomSelect.value);
+      const presets = [0.5, 0.75, 1, 1.25, 1.5, 2, 3];
+      const matched = presets.find((p) => Math.abs(p - next) < 0.015);
+      if (matched !== undefined) {
+        zoomCustomOpt.hidden = true;
+        zoomSelect.value = String(matched);
+      } else {
+        zoomCustomOpt.textContent = `${Math.round(next * 100)}%`;
+        zoomCustomOpt.hidden = false;
+        zoomSelect.value = "custom";
+      }
     } else {
+      zoomCustomOpt.hidden = true;
       zoomSelect.value = next;
     }
     if (!pdfDoc) return;
@@ -1532,15 +1592,75 @@ export function renderPdfStudio(root: HTMLElement, ctx: AppRuntimeContext): void
     await reloadDocumentFromPath(workingPath, currentPage);
   };
 
+  const applyPendingEdits = async (): Promise<boolean> => {
+    const pending = editBoxes.filter((b) => b.edited);
+    if (pending.length === 0) return false;
+    const srcWork = await ensureWorkingCopy();
+    if (!srcWork) return false;
+
+    const payload: any[] = [];
+    for (const box of pending) {
+      const vp = pageViewports.get(box.page);
+      const sheet = pagesHost.querySelector<HTMLElement>(`.pdf-page-sheet[data-page="${box.page}"]`);
+      const canvas = sheet?.querySelector<HTMLCanvasElement>(".pdf-page-canvas");
+      if (!vp || !canvas) continue;
+
+      const [px1, py1] = vp.convertToPdfPoint(box.x, box.y);
+      const [px2, py2] = vp.convertToPdfPoint(box.x + box.width, box.y + box.height);
+      const sampled = box.isNew
+        ? { bg: [1, 1, 1] as [number, number, number], ink: [0.08, 0.09, 0.12] as [number, number, number] }
+        : sampleRegionColors(canvas, box.x, box.y, box.width, box.height);
+
+      payload.push({
+        page: box.page,
+        x: Math.min(px1, px2),
+        y: Math.min(py1, py2),
+        width: Math.max(12, Math.abs(px2 - px1)),
+        height: Math.max(10, Math.abs(py2 - py1)),
+        font_size: box.fontSizePt,
+        text: box.currentText,
+        bg_rgb: sampled.bg,
+        text_rgb: sampled.ink,
+      });
+    }
+
+    if (payload.length === 0) return false;
+    editStatusEl.innerHTML = `<span class="loading loading-spinner loading-xs mr-1.5"></span>Menerapkan ${payload.length} perubahan teks ke PDF...`;
+    try {
+      const nextTmp = await safeInvoke<string>("pdf_create_working_copy", { src: srcWork });
+      const applied = await safeInvoke<number>("pdf_apply_edits", {
+        src: srcWork,
+        dst: nextTmp,
+        edits: payload,
+      });
+      workingPath = nextTmp;
+      hasWorkingCopy = true;
+      dirty = true;
+      syncToolbarDisabled();
+      clearEditLayers();
+      logOp(`Berhasil menerapkan ${applied} perubahan teks ke PDF.`);
+      await reloadDocumentFromPath(workingPath, currentPage);
+      return true;
+    } catch (err) {
+      editStatusEl.textContent = `Gagal menerapkan edit: ${String(err)}`;
+      ctx.showToast(String(err), "error");
+      return false;
+    }
+  };
+
   const saveWorkingToOriginal = async () => {
     if (!workingPath || !originalPath) return;
+    if (editBoxes.some((b) => b.edited)) {
+      const ok = await applyPendingEdits();
+      if (!ok) return;
+    }
     if (workingPath !== originalPath) {
       await safeInvoke("pdf_copy_file", { src: workingPath, dst: originalPath });
     }
     dirty = false;
     syncToolbarDisabled();
-    ctx.showToast(`Saved ${baseName(originalPath)}`, "success");
-    logOp(`Saved changes to ${originalPath}`);
+    ctx.showToast(`Tersimpan ke ${baseName(originalPath)}`, "success");
+    logOp(`Perubahan disimpan ke ${originalPath}`);
   };
 
   // Zero-allocation RAF scroll progress & HUD handler (locked 60/120Hz smooth scrolling!)
@@ -1590,15 +1710,38 @@ export function renderPdfStudio(root: HTMLElement, ctx: AppRuntimeContext): void
     window.addEventListener("mouseup", onUp);
   });
 
-  // Ctrl+Wheel smooth zoom
+  // Ctrl+Wheel (mouse) & Touchpad Pinch-to-Zoom smooth zoom
+  let pendingWheelZoom: number | null = null;
+  let wheelZoomTimer: number | null = null;
   viewportEl.addEventListener(
     "wheel",
     (ev) => {
       if (!ev.ctrlKey || !pdfDoc) return;
       ev.preventDefault();
-      const delta = ev.deltaY < 0 ? 0.12 : -0.12;
-      const next = Math.max(0.35, Math.min(3.0, Number((effectiveScale + delta).toFixed(2))));
-      void applyZoom(next);
+      const base = pendingWheelZoom ?? effectiveScale;
+      const isPinch = Math.abs(ev.deltaY) < 45;
+      const nextRaw = isPinch
+        ? base * Math.exp(-ev.deltaY * 0.014)
+        : base + (ev.deltaY < 0 ? 0.12 : -0.12);
+      const next = Math.max(0.25, Math.min(4.0, nextRaw));
+      pendingWheelZoom = next;
+
+      zoomCustomOpt.textContent = `${Math.round(next * 100)}%`;
+      zoomCustomOpt.hidden = false;
+      zoomSelect.value = "custom";
+      floatingHudEl.textContent = `${Math.round(next * 100)}%`;
+      floatingHudEl.dataset.visible = "true";
+      if (hudHideTimer !== null) window.clearTimeout(hudHideTimer);
+      hudHideTimer = window.setTimeout(() => {
+        floatingHudEl.dataset.visible = "false";
+      }, 900);
+
+      if (wheelZoomTimer !== null) window.clearTimeout(wheelZoomTimer);
+      wheelZoomTimer = window.setTimeout(() => {
+        const target = pendingWheelZoom;
+        pendingWheelZoom = null;
+        if (target !== null) void applyZoom(Number(target.toFixed(2)));
+      }, isPinch ? 60 : 16);
     },
     { passive: false }
   );
@@ -1636,13 +1779,13 @@ export function renderPdfStudio(root: HTMLElement, ctx: AppRuntimeContext): void
     } else if (e.ctrlKey && e.key.toLowerCase() === "p") {
       e.preventDefault();
       root.querySelector<HTMLButtonElement>("#pdf-print")?.click();
-    } else if (e.ctrlKey && (e.key === "=" || e.key === "+")) {
+    } else if (e.ctrlKey && (e.key === "=" || e.key === "+" || e.code === "Equal" || e.code === "NumpadAdd")) {
       e.preventDefault();
-      void applyZoom(Math.min(3.0, Number((effectiveScale + 0.15).toFixed(2))));
-    } else if (e.ctrlKey && e.key === "-") {
+      void applyZoom(Math.min(4.0, Number((effectiveScale + 0.15).toFixed(2))));
+    } else if (e.ctrlKey && (e.key === "-" || e.key === "_" || e.code === "Minus" || e.code === "NumpadSubtract")) {
       e.preventDefault();
-      void applyZoom(Math.max(0.35, Number((effectiveScale - 0.15).toFixed(2))));
-    } else if (e.ctrlKey && e.key === "0") {
+      void applyZoom(Math.max(0.25, Number((effectiveScale - 0.15).toFixed(2))));
+    } else if (e.ctrlKey && (e.key === "0" || e.code === "Digit0" || e.code === "Numpad0")) {
       e.preventDefault();
       void applyZoom("fit-width");
     } else if (!inTextField && e.key === "PageDown") {
@@ -1663,60 +1806,58 @@ export function renderPdfStudio(root: HTMLElement, ctx: AppRuntimeContext): void
     if (pdfDoc) void populateEditBoxesForPage(currentPage, true);
   });
 
-  editApplyBtn.addEventListener("click", async () => {
-    const srcWork = await ensureWorkingCopy();
-    if (!srcWork) return;
-    const pending = editBoxes.filter((b) => b.edited);
-    if (pending.length === 0) return;
-
-    const payload: any[] = [];
-    for (const box of pending) {
-      const vp = pageViewports.get(box.page);
-      const sheet = pagesHost.querySelector<HTMLElement>(`.pdf-page-sheet[data-page="${box.page}"]`);
-      const canvas = sheet?.querySelector<HTMLCanvasElement>(".pdf-page-canvas");
-      if (!vp || !canvas) continue;
-
-      const [px1, py1] = vp.convertToPdfPoint(box.x, box.y);
-      const [px2, py2] = vp.convertToPdfPoint(box.x + box.width, box.y + box.height);
-      const sampled = box.isNew
-        ? { bg: [1, 1, 1] as [number, number, number], ink: [0.08, 0.09, 0.12] as [number, number, number] }
-        : sampleRegionColors(canvas, box.x, box.y, box.width, box.height);
-
-      payload.push({
-        page: box.page,
-        x: Math.min(px1, px2),
-        y: Math.min(py1, py2),
-        width: Math.max(12, Math.abs(px2 - px1)),
-        height: Math.max(10, Math.abs(py2 - py1)),
-        font_size: box.fontSizePt,
-        text: box.currentText,
-        bg_rgb: sampled.bg,
-        text_rgb: sampled.ink,
-      });
+  const syncSelectedBoxPreview = (box: EditableBox) => {
+    box.edited = box.isNew ? box.currentText.trim().length > 0 : box.currentText !== box.originalText;
+    const boxEl = pagesHost.querySelector<HTMLElement>(`.pdf-edit-box[data-box-id="${box.id}"]`);
+    if (boxEl) {
+      boxEl.dataset.edited = String(box.edited);
+      if (box.edited) {
+        boxEl.style.fontSize = `${Math.max(8, Math.round(box.fontSizePt * effectiveScale))}px`;
+        boxEl.textContent = box.currentText;
+      } else {
+        boxEl.textContent = "";
+      }
     }
+    syncEditApplyButton();
+  };
 
-    if (payload.length === 0) return;
-    editStatusEl.innerHTML = `<span class="loading loading-spinner loading-xs mr-1.5"></span>Applying ${payload.length} direct PDF text edit(s)...`;
-    try {
-      const nextTmp = await safeInvoke<string>("pdf_create_working_copy", { src: srcWork });
-      const applied = await safeInvoke<number>("pdf_apply_edits", {
-        src: srcWork,
-        dst: nextTmp,
-        edits: payload,
-      });
-      workingPath = nextTmp;
-      hasWorkingCopy = true;
-      dirty = true;
-      syncToolbarDisabled();
-      clearEditLayers();
-      ctx.showToast(`Applied ${applied} in-place PDF edit(s). Click Save or Save As to write permanently.`, "success");
-      logOp(`Applied ${applied} direct text edit(s) on PDF without converting to Word.`);
-      await reloadDocumentFromPath(workingPath, currentPage);
-    } catch (err) {
-      editStatusEl.textContent = `Edit failed: ${String(err)}`;
-      ctx.showToast(String(err), "error");
-    }
+  boxTextarea.addEventListener("input", () => {
+    const box = editBoxes.find((b) => b.id === selectedBoxId);
+    if (!box) return;
+    box.currentText = boxTextarea.value;
+    syncSelectedBoxPreview(box);
   });
+
+  boxFontSize.addEventListener("input", () => {
+    const box = editBoxes.find((b) => b.id === selectedBoxId);
+    if (!box) return;
+    box.fontSizePt = Math.max(6, Math.min(72, Number(boxFontSize.value) || 11));
+    syncSelectedBoxPreview(box);
+  });
+
+  root.querySelector("#pdf-box-clear")?.addEventListener("click", () => {
+    const box = editBoxes.find((b) => b.id === selectedBoxId);
+    if (!box) return;
+    box.currentText = "";
+    boxTextarea.value = "";
+    box.edited = true;
+    syncSelectedBoxPreview(box);
+  });
+
+  root.querySelector("#pdf-box-revert")?.addEventListener("click", () => {
+    const box = editBoxes.find((b) => b.id === selectedBoxId);
+    if (!box) return;
+    box.currentText = box.originalText;
+    boxTextarea.value = box.originalText;
+    syncSelectedBoxPreview(box);
+  });
+
+  editApplyBtn.addEventListener("click", async () => {
+    const ok = await applyPendingEdits();
+    if (ok) ctx.showToast("Perubahan diterapkan ke pratinjau. Klik Simpan untuk menulis permanen.", "success");
+  });
+
+  editApplySaveBtn.addEventListener("click", () => void saveWorkingToOriginal());
 
   // Wire Standard Toolbar & Drawer Events
   const pickAndOpenPdf = async () => {
@@ -1784,13 +1925,14 @@ export function renderPdfStudio(root: HTMLElement, ctx: AppRuntimeContext): void
 
   zoomSelect.addEventListener("change", () => {
     const v = zoomSelect.value;
+    if (v === "custom") return;
     void applyZoom(v === "fit-width" || v === "fit-page" ? v : Number(v));
   });
   root.querySelector("#pdf-zoom-out")?.addEventListener("click", () => {
-    void applyZoom(Math.max(0.35, Number((effectiveScale - 0.15).toFixed(2))));
+    void applyZoom(Math.max(0.25, Number((effectiveScale - 0.15).toFixed(2))));
   });
   root.querySelector("#pdf-zoom-in")?.addEventListener("click", () => {
-    void applyZoom(Math.min(3.0, Number((effectiveScale + 0.15).toFixed(2))));
+    void applyZoom(Math.min(4.0, Number((effectiveScale + 0.15).toFixed(2))));
   });
 
   root.querySelector("#pdf-view-mode")?.addEventListener("click", async () => {

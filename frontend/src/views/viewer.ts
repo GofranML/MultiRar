@@ -1,4 +1,5 @@
 import { escapeHtml, formatBytes, imageMime, pickFiles, pickSavePath, readFileBytes, safeInvoke } from "../bridge";
+import { L } from "../i18n";
 import type { AppRuntimeContext } from "./home";
 import { renderPdfStudio } from "./pdf_studio";
 
@@ -32,14 +33,14 @@ function renderTextEditor(root: HTMLElement, ctx: AppRuntimeContext): void {
     <div class="bento-card p-5 space-y-3 h-full flex flex-col">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 class="text-xl font-semibold">Text & Code Editor</h1>
-          <p id="txt-meta" class="text-xs text-muted">Open any UTF-8 or legacy-encoded source, config, CSV, JSON, YAML, or log file.</p>
+          <h1 class="text-xl font-semibold">${L("Editor Teks &amp; Kode", "Text &amp; Code Editor")}</h1>
+          <p id="txt-meta" class="text-xs text-muted">${L("Buka file sumber UTF-8 atau encoding lama, konfigurasi, CSV, JSON, YAML, atau log.", "Open any UTF-8 or legacy-encoded source, config, CSV, JSON, YAML, or log file.")}</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button id="txt-open" class="ui-btn ui-btn-sm ui-btn-primary">Open File</button>
-          <button id="txt-save" class="ui-btn ui-btn-sm ui-btn-teal">Save</button>
-          <button id="txt-diff-btn" class="ui-btn ui-btn-sm ui-btn-secondary">Compare Diff</button>
-          <label class="flex items-center gap-1 text-xs"><input id="txt-wrap" type="checkbox" checked class="checkbox checkbox-xs" /> Word Wrap</label>
+          <button id="txt-open" class="ui-btn ui-btn-sm ui-btn-primary">${L("Buka File", "Open File")}</button>
+          <button id="txt-save" class="ui-btn ui-btn-sm ui-btn-teal">${L("Simpan", "Save")}</button>
+          <button id="txt-diff-btn" class="ui-btn ui-btn-sm ui-btn-secondary">${L("Bandingkan Diff", "Compare Diff")}</button>
+          <label class="flex items-center gap-1 text-xs"><input id="txt-wrap" type="checkbox" checked class="checkbox checkbox-xs" /> ${L("Bungkus Baris", "Word Wrap")}</label>
         </div>
       </div>
 
@@ -119,45 +120,73 @@ function renderTextEditor(root: HTMLElement, ctx: AppRuntimeContext): void {
 
 function renderImageEditor(root: HTMLElement, ctx: AppRuntimeContext): void {
   root.innerHTML = `
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+    <div id="img-editor-root" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
       <section class="bento-card p-5 lg:col-span-8 space-y-3">
-        <div class="flex justify-between items-center">
-          <h1 class="text-xl font-semibold">Image Viewer & Editor</h1>
-          <button id="img-open" class="ui-btn ui-btn-sm ui-btn-primary">Open Image</button>
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <h1 class="text-xl font-semibold">${L("Penampil &amp; Editor Gambar", "Image Viewer &amp; Editor")}</h1>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="img-zoom-out" class="ui-btn ui-btn-sm ui-btn-ghost" title="Perkecil (Ctrl+-)">-</button>
+            <span id="img-zoom-lbl" class="font-mono-tech tabular-nums text-xs w-12 text-center">100%</span>
+            <button id="img-zoom-in" class="ui-btn ui-btn-sm ui-btn-ghost" title="Perbesar (Ctrl++)">+</button>
+            <button id="img-zoom-fit" class="ui-btn ui-btn-sm ui-btn-secondary">${L("Pas", "Fit")}</button>
+            <button id="img-bg-remove" class="ui-btn ui-btn-sm ui-btn-secondary" disabled>${L("Hapus Latar (Offline)", "Remove Background")}</button>
+            <button id="img-open" class="ui-btn ui-btn-sm ui-btn-primary">${L("Buka Gambar", "Open Image")}</button>
+          </div>
         </div>
-        <div class="bg-base-100 border border-base-300 rounded-lg p-3 min-h-80 flex items-center justify-center overflow-auto">
-          <img id="img-preview" alt="Loaded image preview" class="max-h-96 object-contain hidden" />
-          <span id="img-empty" class="text-xs text-muted">Open PNG, JPG, WebP, BMP, TIFF, GIF, or ICO to inspect and edit.</span>
+        <div id="img-stage" data-zoom-surface="true" class="img-zoom-stage bg-base-100 p-3">
+          <img id="img-preview" alt="Pratinjau gambar" class="max-h-96 object-contain hidden select-none pointer-events-none" style="transform-origin: center center; will-change: transform;" />
+          <span id="img-empty" class="text-xs text-muted">${L("Buka file PNG, JPG, WebP, BMP, TIFF, GIF, atau ICO untuk memeriksa dan mengedit.", "Open PNG, JPG, WebP, BMP, TIFF, GIF, or ICO to inspect and edit.")}</span>
         </div>
         <div id="img-info" class="text-xs text-muted"></div>
       </section>
 
       <section class="bento-card p-5 lg:col-span-4 space-y-3 text-xs">
-        <h2 class="text-base font-semibold">Adjustments & Export</h2>
-        <label class="block">Rotate
+        <h2 class="text-base font-semibold">${L("Penyesuaian &amp; Ekspor", "Adjustments &amp; Export")}</h2>
+        <label class="block">${L("Putar", "Rotate")}
           <select id="img-rot" class="select select-bordered select-xs w-full mt-1">
             <option value="0">0 deg</option><option value="90">90 deg</option><option value="180">180 deg</option><option value="270">270 deg</option>
           </select>
         </label>
         <div class="flex gap-3">
-          <label class="flex items-center gap-1"><input id="img-fliph" type="checkbox" class="checkbox checkbox-xs" /> Flip H</label>
-          <label class="flex items-center gap-1"><input id="img-flipv" type="checkbox" class="checkbox checkbox-xs" /> Flip V</label>
+          <label class="flex items-center gap-1"><input id="img-fliph" type="checkbox" class="checkbox checkbox-xs" /> ${L("Balik H", "Flip H")}</label>
+          <label class="flex items-center gap-1"><input id="img-flipv" type="checkbox" class="checkbox checkbox-xs" /> ${L("Balik V", "Flip V")}</label>
         </div>
-        <label class="block">Brightness (-100..100) <input id="img-bright" type="range" min="-80" max="80" value="0" class="range range-xs" /></label>
-        <label class="block">Contrast (-50..50) <input id="img-contrast" type="range" min="-50" max="50" value="0" class="range range-xs" /></label>
+        <label class="block">${L("Kecerahan (-100..100)", "Brightness (-100..100)")} <input id="img-bright" type="range" min="-80" max="80" value="0" class="range range-xs" /></label>
+        <label class="block">${L("Kontras (-50..50)", "Contrast (-50..50)")} <input id="img-contrast" type="range" min="-50" max="50" value="0" class="range range-xs" /></label>
         <div class="flex flex-wrap gap-3">
           <label class="flex items-center gap-1"><input id="img-gray" type="checkbox" class="checkbox checkbox-xs" /> Grayscale</label>
           <label class="flex items-center gap-1"><input id="img-sepia" type="checkbox" class="checkbox checkbox-xs" /> Sepia</label>
-          <label class="flex items-center gap-1"><input id="img-inv" type="checkbox" class="checkbox checkbox-xs" /> Invert</label>
-          <label class="flex items-center gap-1"><input id="img-meta" type="checkbox" checked class="checkbox checkbox-xs" /> Keep EXIF/ICC</label>
+          <label class="flex items-center gap-1"><input id="img-inv" type="checkbox" class="checkbox checkbox-xs" /> ${L("Inversi", "Invert")}</label>
+          <label class="flex items-center gap-1"><input id="img-meta" type="checkbox" checked class="checkbox checkbox-xs" /> ${L("Simpan EXIF/ICC", "Keep EXIF/ICC")}</label>
         </div>
-        <button id="img-save" class="ui-btn ui-btn-teal w-full">Apply Edits & Export</button>
+        <button id="img-save" class="ui-btn ui-btn-teal w-full">${L("Terapkan &amp; Ekspor", "Apply Edits &amp; Export")}</button>
       </section>
     </div>
   `;
 
   let srcPath = ctx.activeFiles[0] ?? "";
   let currentBlobUrl: string | null = null;
+  let zoom = 1.0;
+  let panX = 0;
+  let panY = 0;
+  let destroyed = false;
+
+  const stageEl = root.querySelector<HTMLElement>("#img-stage")!;
+  const imgEl = root.querySelector<HTMLImageElement>("#img-preview")!;
+  const zoomLbl = root.querySelector<HTMLElement>("#img-zoom-lbl")!;
+  const bgRemBtn = root.querySelector<HTMLButtonElement>("#img-bg-remove")!;
+
+  const applyTransform = () => {
+    imgEl.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+    zoomLbl.textContent = `${Math.round(zoom * 100)}%`;
+  };
+  const resetZoom = () => {
+    zoom = 1.0;
+    panX = 0;
+    panY = 0;
+    applyTransform();
+  };
+
   const load = async (p: string) => {
     srcPath = p;
     try {
@@ -171,10 +200,11 @@ function renderImageEditor(root: HTMLElement, ctx: AppRuntimeContext): void {
       if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
       const blob = new Blob([bytes.buffer as ArrayBuffer], { type: imageMime(p) });
       currentBlobUrl = URL.createObjectURL(blob);
-      const imgEl = root.querySelector<HTMLImageElement>("#img-preview")!;
       imgEl.src = currentBlobUrl;
       imgEl.classList.remove("hidden");
       root.querySelector("#img-empty")?.classList.add("hidden");
+      bgRemBtn.disabled = false;
+      resetZoom();
       ctx.addRecent(p);
     } catch (err) {
       ctx.showToast(`Failed to open image: ${String(err)}`, "error");
@@ -187,6 +217,80 @@ function renderImageEditor(root: HTMLElement, ctx: AppRuntimeContext): void {
     const f = await pickFiles(false, [{ name: "Images", extensions: ["png", "jpg", "jpeg", "webp", "bmp", "tiff", "gif", "ico"] }]);
     if (f[0]) await load(f[0]);
   });
+
+  bgRemBtn.addEventListener("click", () => {
+    if (!srcPath) return;
+    ctx.setActiveFiles([srcPath, ...ctx.activeFiles.filter((p) => p !== srcPath)]);
+    ctx.navigate("bg-remover");
+  });
+
+  root.querySelector("#img-zoom-in")?.addEventListener("click", () => {
+    zoom = Math.min(5.0, Number((zoom + 0.2).toFixed(2)));
+    applyTransform();
+  });
+  root.querySelector("#img-zoom-out")?.addEventListener("click", () => {
+    zoom = Math.max(0.25, Number((zoom - 0.2).toFixed(2)));
+    applyTransform();
+  });
+  root.querySelector("#img-zoom-fit")?.addEventListener("click", resetZoom);
+
+  stageEl.addEventListener(
+    "wheel",
+    (ev) => {
+      if (!srcPath) return;
+      if (!ev.ctrlKey && Math.abs(ev.deltaY) < 4) return;
+      ev.preventDefault();
+      const isPinch = ev.ctrlKey && Math.abs(ev.deltaY) < 45;
+      const next = isPinch ? zoom * Math.exp(-ev.deltaY * 0.014) : zoom + (ev.deltaY < 0 ? 0.14 : -0.14);
+      zoom = Math.max(0.25, Math.min(5.0, next));
+      applyTransform();
+    },
+    { passive: false }
+  );
+
+  stageEl.addEventListener("mousedown", (ev) => {
+    if (!srcPath) return;
+    const startX = ev.clientX - panX;
+    const startY = ev.clientY - panY;
+    const onMove = (m: MouseEvent) => {
+      panX = m.clientX - startX;
+      panY = m.clientY - startY;
+      applyTransform();
+    };
+    const onUp = () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+  });
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (destroyed || !srcPath || !e.ctrlKey) return;
+    if (e.key === "=" || e.key === "+" || e.code === "Equal" || e.code === "NumpadAdd") {
+      e.preventDefault();
+      zoom = Math.min(5.0, Number((zoom + 0.15).toFixed(2)));
+      applyTransform();
+    } else if (e.key === "-" || e.key === "_" || e.code === "Minus" || e.code === "NumpadSubtract") {
+      e.preventDefault();
+      zoom = Math.max(0.25, Number((zoom - 0.15).toFixed(2)));
+      applyTransform();
+    } else if (e.key === "0" || e.code === "Digit0" || e.code === "Numpad0") {
+      e.preventDefault();
+      resetZoom();
+    }
+  };
+  window.addEventListener("keydown", onKeyDown);
+
+  const observer = new MutationObserver(() => {
+    if (!document.body.contains(root) || !root.querySelector("#img-editor-root")) {
+      destroyed = true;
+      if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
+      window.removeEventListener("keydown", onKeyDown);
+      observer.disconnect();
+    }
+  });
+  observer.observe(root, { childList: true });
 
   root.querySelector("#img-save")?.addEventListener("click", async () => {
     if (!srcPath) return;

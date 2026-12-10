@@ -2,6 +2,8 @@ import { baseName, escapeHtml, formatBytes, pickDirectory, pickFiles, safeInvoke
 import { icon } from "../icons";
 import { animateNumber } from "../motion";
 import { animateScrambleText, animateVaultCrest, renderSpeedLinesSvg, renderVaultCrestSvg } from "../sakuga";
+import { L } from "../i18n";
+import type { ThemeId } from "../themes";
 import type { FileInspection, HistoryRecord, NavId, SystemTelemetry } from "../types";
 
 export interface AppRuntimeContext {
@@ -16,8 +18,10 @@ export interface AppRuntimeContext {
   activeFiles: string[];
   setActiveFiles: (paths: string[]) => void;
   telemetry: () => SystemTelemetry | null;
-  theme: () => "multirar-light" | "multirar-dark";
-  setTheme: (t: "multirar-light" | "multirar-dark") => void;
+  theme: () => ThemeId;
+  setTheme: (t: ThemeId) => void;
+  language?: () => string;
+  setLanguage?: (lang: "id" | "en" | "ms" | "ja" | "zh-CN" | "ko" | "ar") => void;
   showToast: (msg: string, kind?: "info" | "success" | "warning" | "error") => void;
 }
 
@@ -46,14 +50,14 @@ export function renderDashboard(root: HTMLElement, ctx: AppRuntimeContext): void
                 <span class="manga-kicker">${icon("sparkles", 12)}Sakuga Studio UI</span>
                 <span class="comic-badge font-mono-tech" id="dash-pqc-badge">NIST FIPS 203/204</span>
               </div>
-              <h1 class="text-xl font-semibold">Command Workspace</h1>
-              <p class="text-[13px] text-muted mt-0.5 leading-snug">Double-click any PDF, archive, or document to open directly. Pack compact Post-Quantum .gfn vaults, edit PDFs in-place, or convert scans offline.</p>
+              <h1 class="text-xl font-semibold">${L("Ruang Kerja Utama", "Command Workspace")}</h1>
+              <p class="text-[13px] text-muted mt-0.5 leading-snug">${L("Klik ganda file PDF, arsip, atau dokumen untuk langsung membukanya. Kemas brankas .gfn terenkripsi Post-Quantum, edit PDF langsung, atau jalankan OCR secara offline.", "Double-click any PDF, archive, or document to open directly. Pack compact Post-Quantum .gfn vaults, edit PDFs in-place, or convert scans offline.")}</p>
             </div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <button id="dash-pick-files" class="ui-btn ui-btn-primary">${icon("file-plus", 16)}Add Files</button>
-            <button id="dash-pick-dir" class="ui-btn ui-btn-secondary">${icon("folder-open", 16)}Add Folder</button>
-            ${active.length ? `<button id="dash-clear-files" class="ui-btn ui-btn-ghost">${icon("trash", 16)}Clear</button>` : ""}
+            <button id="dash-pick-files" class="ui-btn ui-btn-primary">${icon("file-plus", 16)}${L("Tambah File", "Add Files")}</button>
+            <button id="dash-pick-dir" class="ui-btn ui-btn-secondary">${icon("folder-open", 16)}${L("Tambah Folder", "Add Folder")}</button>
+            ${active.length ? `<button id="dash-clear-files" class="ui-btn ui-btn-ghost">${icon("trash", 16)}${L("Bersihkan", "Clear")}</button>` : ""}
           </div>
         </div>
 
@@ -64,8 +68,8 @@ export function renderDashboard(root: HTMLElement, ctx: AppRuntimeContext): void
               active.length === 0
                 ? `<div class="flex flex-col items-center gap-2 py-3 text-center">
                      ${icon("cloud-upload", 40, "drop-reticle")}
-                     <p class="font-medium text-[15px]">Drop files or folders here</p>
-                     <p class="text-xs text-muted">Drop a single .pdf to open PDF Reader immediately, or add files (Ctrl+O).</p>
+                     <p class="font-medium text-[15px]">${L("Seret & lepas file atau folder ke sini", "Drop files or folders here")}</p>
+                     <p class="text-xs text-muted">${L("Lepaskan 1 file .pdf untuk membuka PDF Reader langsung, atau tambah file (Ctrl+O).", "Drop a single .pdf to open PDF Reader immediately, or add files (Ctrl+O).")}</p>
                    </div>`
                 : `<div class="space-y-1.5 max-h-48 overflow-y-auto studio-scroll">
                      ${active
@@ -88,11 +92,11 @@ export function renderDashboard(root: HTMLElement, ctx: AppRuntimeContext): void
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2.5">
-          ${tile("gfn-archive", "tile-teal", "shield-check", "GFN Vault", "NIST PQC + Dual-AEAD")}
-          ${tile("view-pdf", "tile-rose", "file-check", "PDF Studio", "Instant Read &amp; Edit")}
-          ${tile("compress", "tile-blue", "archive", "Compress", "ZIP · 7Z · Zstd")}
-          ${tile("converter", "tile-indigo", "arrow-left-right", "Convert", "45+ formats")}
-          ${tile("ocr-workspace", "tile-amber", "scan-text", "OCR Converter", "PDF/Img to Word/XLSX")}
+          ${tile("gfn-archive", "tile-teal", "shield-check", L("Brankas GFN", "GFN Vault"), "NIST PQC + Dual-AEAD")}
+          ${tile("view-pdf", "tile-rose", "file-check", "PDF Studio", L("Baca &amp; Edit Instan", "Instant Read &amp; Edit"))}
+          ${tile("compress", "tile-blue", "archive", L("Kompres", "Compress"), "ZIP · 7Z · Zstd")}
+          ${tile("converter", "tile-indigo", "arrow-left-right", L("Konversi", "Convert"), L("45+ format", "45+ formats"))}
+          ${tile("ocr-workspace", "tile-amber", "scan-text", L("Konverter OCR", "OCR Converter"), L("PDF/Gbr ke Word/XLSX", "PDF/Img to Word/XLSX"))}
         </div>
       </section>
 
@@ -100,54 +104,54 @@ export function renderDashboard(root: HTMLElement, ctx: AppRuntimeContext): void
         <div class="flex items-start gap-3">
           <span class="tile-badge tile-blue w-9 h-9 rounded-[10px] grid place-items-center text-white shrink-0">${icon("cpu", 18)}</span>
           <div class="min-w-0">
-            <h2 class="text-[15px] font-semibold">Runtime &amp; Quantum Core</h2>
-            <p class="text-xs text-muted truncate">${telem ? escapeHtml(telem.cpu_brand) : "Waiting for host telemetry..."}</p>
+            <h2 class="text-[15px] font-semibold">${L("Sistem &amp; Inti Kuantum", "Runtime &amp; Quantum Core")}</h2>
+            <p class="text-xs text-muted truncate">${telem ? escapeHtml(telem.cpu_brand) : L("Menunggu telemetri perangkat...", "Waiting for host telemetry...")}</p>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div class="bg-base-100 p-3 rounded-[10px] border border-base-300/70">
-            <div class="text-[11.5px] text-muted">CPU load</div>
+            <div class="text-[11.5px] text-muted">${L("Beban CPU", "CPU load")}</div>
             <div id="m-cpu" class="font-semibold text-lg tabular-nums">${cpu.toFixed(1)}%</div>
             <div class="meter mt-2"><span style="width:${Math.min(100, cpu)}%"></span></div>
           </div>
           <div class="bg-base-100 p-3 rounded-[10px] border border-base-300/70">
-            <div class="text-[11.5px] text-muted">App memory</div>
+            <div class="text-[11.5px] text-muted">${L("Memori Aplikasi", "App memory")}</div>
             <div class="font-semibold text-lg tabular-nums">${telem ? formatBytes(telem.process_ram_bytes) : "0 B"}</div>
           </div>
           <div class="bg-base-100 p-3 rounded-[10px] border border-base-300/70">
-            <div class="text-[11.5px] text-muted">Threads</div>
+            <div class="text-[11.5px] text-muted">${L("Thread CPU", "Threads")}</div>
             <div class="font-semibold text-lg tabular-nums">${telem ? telem.logical_cores : "-"}</div>
           </div>
           <div class="bg-base-100 p-3 rounded-[10px] border border-base-300/70">
-            <div class="text-[11.5px] text-muted">Session ops</div>
+            <div class="text-[11.5px] text-muted">${L("Operasi Sesi", "Session ops")}</div>
             <div class="font-semibold text-lg tabular-nums">${hist.length}</div>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2 mt-auto">
-          <button class="ui-btn ui-btn-secondary dash-go" data-nav="settings-security">${icon("lock", 15)}PQC Center</button>
-          <button class="ui-btn ui-btn-secondary dash-go" data-nav="settings-performance">${icon("sliders", 15)}Performance</button>
+          <button class="ui-btn ui-btn-secondary dash-go" data-nav="settings-security">${icon("lock", 15)}${L("Pusat PQC", "PQC Center")}</button>
+          <button class="ui-btn ui-btn-secondary dash-go" data-nav="settings-performance">${icon("sliders", 15)}${L("Performa", "Performance")}</button>
         </div>
       </section>
 
       <section class="bento-card p-5 lg:col-span-6 flex flex-col gap-3">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="text-[15px] font-semibold">Signature &amp; Container Inspector</h2>
-          <button id="dash-pick-inspect" class="ui-btn ui-btn-sm ui-btn-secondary">${icon("search", 14)}Inspect File…</button>
+          <h2 class="text-[15px] font-semibold">${L("Inspektor Signature &amp; Kontainer", "Signature &amp; Container Inspector")}</h2>
+          <button id="dash-pick-inspect" class="ui-btn ui-btn-sm ui-btn-secondary">${icon("search", 14)}${L("Periksa File…", "Inspect File…")}</button>
         </div>
         <div id="dash-inspect-result" class="text-[13px] text-muted bg-base-100 p-4 rounded-[10px] border border-base-300/70 leading-snug">
-          Select a file to verify its true magic bytes, MIME type, container subtype, and whether the extension matches.
+          ${L("Pilih file untuk memverifikasi magic bytes asli, tipe MIME, subtipe kontainer, dan kecocokan ekstensi file.", "Select a file to verify its true magic bytes, MIME type, container subtype, and whether the extension matches.")}
         </div>
       </section>
 
       <section class="bento-card p-5 lg:col-span-6 flex flex-col gap-3">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="text-[15px] font-semibold">Recent Files <span class="text-muted font-normal">(${recent.length})</span></h2>
-          <button class="ui-btn ui-btn-sm ui-btn-ghost dash-go" data-nav="history">${icon("activity", 14)}View History</button>
+          <h2 class="text-[15px] font-semibold">${L("File Terbaru", "Recent Files")} <span class="text-muted font-normal">(${recent.length})</span></h2>
+          <button class="ui-btn ui-btn-sm ui-btn-ghost dash-go" data-nav="history">${icon("activity", 14)}${L("Lihat Riwayat", "View History")}</button>
         </div>
         ${
           recent.length === 0
             ? `<div class="text-[13px] text-muted bg-base-100 p-4 rounded-[10px] border border-base-300/70 leading-snug">
-                 No files opened in this session yet. Double-click any item here to open directly in its native viewer.
+                 ${L("Belum ada file yang dibuka pada sesi ini. Klik ganda item di sini untuk membukanya langsung.", "No files opened in this session yet. Double-click any item here to open directly in its native viewer.")}
                </div>`
             : `<ul class="space-y-1.5 max-h-48 overflow-y-auto studio-scroll">
                  ${recent

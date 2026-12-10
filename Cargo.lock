@@ -3181,6 +3181,7 @@ dependencies = [
  "tauri-plugin-dialog",
  "tokio",
  "walkdir",
+ "windows 0.58.0",
  "zeroize",
 ]
 
@@ -3289,6 +3290,9 @@ dependencies = [
  "multirar-metadata",
  "printpdf",
  "quick-xml 0.37.5",
+ "rayon",
+ "rten",
+ "rten-tensor",
  "rust_xlsxwriter",
  "serde",
  "serde_json",

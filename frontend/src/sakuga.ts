@@ -1,4 +1,5 @@
 import { animate, createSpring, createTimeline, stagger, svg } from "animejs";
+import { getThemeDef, isDarkTheme, isValidThemeId, type ThemeId, type ThemeVfxConfig } from "./themes";
 
 export type FxMode = "ultra" | "calm";
 export type ImpactTone = "cyan" | "gold" | "crimson" | "emerald";
@@ -35,13 +36,15 @@ interface EmberParticle {
 
 const embers: EmberParticle[] = [];
 const spriteCache = new Map<string, HTMLCanvasElement>();
+let activeVfx: ThemeVfxConfig = getThemeDef("multirar-light").vfx;
 
-const TONE_PALETTE: Record<ImpactTone, { main: string; glow: string; bg: string; ink: string }> = {
-  cyan: { main: "#00d2ff", glow: "rgba(0, 210, 255, 0.55)", bg: "#06253a", ink: "#7ae9ff" },
-  gold: { main: "#ffb800", glow: "rgba(255, 184, 0, 0.55)", bg: "#311e04", ink: "#ffe082" },
-  crimson: { main: "#ff3355", glow: "rgba(255, 51, 85, 0.55)", bg: "#380814", ink: "#ff99ab" },
-  emerald: { main: "#10e58c", glow: "rgba(16, 229, 140, 0.52)", bg: "#042c1d", ink: "#7ff7c2" },
-};
+export function setSakugaTheme(themeId: ThemeId): void {
+  activeVfx = getThemeDef(themeId).vfx;
+  activeVfx.embers.forEach(getEmberSprite);
+  for (let i = 0; i < embers.length; i++) {
+    embers[i].color = activeVfx.embers[i % activeVfx.embers.length];
+  }
+}
 
 function reducedMotion(): boolean {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -108,7 +111,7 @@ function resizeEmberCanvas(): void {
 
 function seedEmbers(): void {
   embers.length = 0;
-  const colors = ["#00d2ff", "#38bdf8", "#ffb800", "#ff3355", "#14f1c6"];
+  const colors = activeVfx.embers;
   colors.forEach(getEmberSprite);
   const w = window.innerWidth || 1280;
   const h = window.innerHeight || 800;
@@ -144,7 +147,8 @@ function renderEmberFrame(now: number): void {
   const h = canvasEl.height;
   ctx.clearRect(0, 0, w, h);
 
-  const isDark = document.documentElement.getAttribute("data-theme") !== "multirar-light";
+  const attrTheme = document.documentElement.getAttribute("data-theme");
+  const isDark = isValidThemeId(attrTheme) ? isDarkTheme(attrTheme) : attrTheme !== "multirar-light";
   ctx.globalCompositeOperation = isDark ? "lighter" : "source-over";
   const themeScale = isDark ? 0.72 : 0.34;
 
@@ -215,7 +219,7 @@ export function initSakugaStage(): void {
 /**
  * ufotable-inspired diagonal katana / energy breathing slash transition (zero-delay, crisp GPU draw).
  */
-export function triggerSlashTransition(accent = "#00d2ff"): void {
+export function triggerSlashTransition(accent = activeVfx.defaultSlashAccent): void {
   if (!isSakugaActive() || !svgLayer || !domLayer) return;
 
   const w = window.innerWidth;
@@ -249,7 +253,7 @@ export function triggerSlashTransition(accent = "#00d2ff"): void {
   const echoSlash = document.createElementNS(ns, "path");
   echoSlash.setAttribute("d", `M ${-20} ${y1 + 14} Q ${cx + 10} ${cy + 12} ${w + 20} ${y2 + 10}`);
   echoSlash.setAttribute("fill", "none");
-  echoSlash.setAttribute("stroke", "#ff3355");
+  echoSlash.setAttribute("stroke", activeVfx.tones.crimson.main);
   echoSlash.setAttribute("stroke-width", "2");
   echoSlash.setAttribute("stroke-linecap", "round");
   echoSlash.setAttribute("opacity", "0.72");
@@ -310,7 +314,7 @@ export function triggerSlashTransition(accent = "#00d2ff"): void {
     const sy = y1 * (1 - t) + y2 * t - 10;
     sp.style.left = `${sx}px`;
     sp.style.top = `${sy}px`;
-    sp.style.background = i % 3 === 0 ? "#ffb800" : accent;
+    sp.style.background = i % 3 === 0 ? activeVfx.gfnSlashAccent : accent;
     domLayer.appendChild(sp);
     sparks.push(sp);
   }
@@ -339,7 +343,7 @@ export function triggerImpactBurst(
 ): void {
   if (!isSakugaActive() || !domLayer) return;
 
-  const pal = TONE_PALETTE[tone];
+  const pal = activeVfx.tones[tone];
   const burstRoot = document.createElement("div");
   burstRoot.className = "sakuga-burst-root";
   burstRoot.style.left = `${x}px`;
@@ -532,13 +536,13 @@ export function renderVaultCrestSvg(size = 64): string {
       <polygon class="crest-path" points="60,8 105,34 105,86 60,112 15,86 15,34" stroke="currentColor" stroke-width="1.8" opacity="0.85"/>
     </g>
     <g class="crest-ring-mid" style="transform-origin:60px 60px">
-      <circle class="crest-path" cx="60" cy="60" r="39" stroke="#00d2ff" stroke-width="1.4" opacity="0.85"/>
-      <polygon class="crest-path" points="60,21 94,60 60,99 26,60" stroke="#ffb800" stroke-width="1.6" opacity="0.9"/>
-      <polygon class="crest-path" points="32,32 88,32 88,88 32,88" stroke="#00d2ff" stroke-width="1.2" opacity="0.55"/>
+      <circle class="crest-path" cx="60" cy="60" r="39" stroke="var(--mr-sakuga-cyan, #00d2ff)" stroke-width="1.4" opacity="0.85"/>
+      <polygon class="crest-path" points="60,21 94,60 60,99 26,60" stroke="var(--mr-sakuga-gold, #ffb800)" stroke-width="1.6" opacity="0.9"/>
+      <polygon class="crest-path" points="32,32 88,32 88,88 32,88" stroke="var(--mr-sakuga-cyan, #00d2ff)" stroke-width="1.2" opacity="0.55"/>
     </g>
     <g class="crest-core" style="transform-origin:60px 60px">
-      <polygon class="crest-path" points="60,41 76,50.5 76,69.5 60,79 44,69.5 44,50.5" fill="rgba(0,210,255,0.16)" stroke="#00d2ff" stroke-width="2"/>
-      <path class="crest-path" d="M52 60 L58 66 L70 53" stroke="#10e58c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <polygon class="crest-path" points="60,41 76,50.5 76,69.5 60,79 44,69.5 44,50.5" fill="color-mix(in oklab, var(--mr-sakuga-cyan, #00d2ff) 16%, transparent)" stroke="var(--mr-sakuga-cyan, #00d2ff)" stroke-width="2"/>
+      <path class="crest-path" d="M52 60 L58 66 L70 53" stroke="var(--color-success, #10e58c)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
     </g>
   </svg>`;
 }

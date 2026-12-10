@@ -1,5 +1,6 @@
 import { escapeHtml, imageMime, pickFiles, pickSavePath, safeInvoke } from "../bridge";
 import { icon } from "../icons";
+import { L } from "../i18n";
 import { triggerImpactBurst } from "../sakuga";
 import type { AppRuntimeContext } from "./home";
 
@@ -8,10 +9,10 @@ export function renderOcrView(root: HTMLElement, mode: "ocr-workspace" | "batch-
     const items = ctx.historyList().filter((h) => h.category === "ocr");
     root.innerHTML = `
       <div class="bento-card p-5 space-y-3">
-        <h1 class="text-xl font-semibold">OCR Conversion History</h1>
+        <h1 class="text-xl font-semibold">${L("Riwayat Konversi OCR", "OCR Conversion History")}</h1>
         ${
           items.length === 0
-            ? `<p class="text-sm text-muted">No OCR document conversions completed in this session yet.</p>`
+            ? `<p class="text-sm text-muted">${L("Belum ada konversi OCR yang selesai pada sesi ini.", "No OCR document conversions completed in this session yet.")}</p>`
             : `<ul class="space-y-2">${items
                 .map(
                   (i) => `<li class="bg-base-100 border border-base-300 rounded-lg p-3 text-xs flex justify-between">
@@ -34,34 +35,34 @@ export function renderOcrView(root: HTMLElement, mode: "ocr-workspace" | "batch-
       <section class="bento-card p-5 lg:col-span-5 space-y-3">
         <div class="flex flex-wrap justify-between items-start gap-2">
           <div class="min-w-0 flex-1">
-            <span class="manga-kicker mb-1.5">${icon("scan-text", 12)}Document Converter</span>
-            <h1 class="text-xl font-semibold">${isBatch ? "Batch OCR Document Converter" : "OCR Converter (PDF & Image to Word / Excel)"}</h1>
-            <p class="text-xs text-muted mt-1 leading-snug">Dedicated 11-stage Rust Neural OCR converter for exporting scanned PDFs and images to Word (.docx), Excel (.xlsx), Markdown (.md), HTML, or TXT. Want to read a PDF or edit text directly on a PDF page without converting? Open it in PDF Reader &amp; Edit.</p>
+            <span class="manga-kicker mb-1.5">${icon("scan-text", 12)}${L("Konverter Dokumen", "Document Converter")}</span>
+            <h1 class="text-xl font-semibold">${isBatch ? L("Konverter Dokumen OCR Massal", "Batch OCR Document Converter") : L("Konverter OCR (PDF & Gambar ke Word / Excel)", "OCR Converter (PDF & Image to Word / Excel)")}</h1>
+            <p class="text-xs text-muted mt-1 leading-snug">${L("Konverter OCR Neural Rust 11-tahap untuk mengekspor PDF pindaian dan gambar ke Word (.docx), Excel (.xlsx), Markdown (.md), HTML, atau TXT. Ingin membaca atau mengedit teks PDF langsung di halaman? Buka di Baca &amp; Edit PDF.", "Dedicated 11-stage Rust Neural OCR converter for exporting scanned PDFs and images to Word (.docx), Excel (.xlsx), Markdown (.md), HTML, or TXT. Want to read a PDF or edit text directly on a PDF page without converting? Open it in PDF Reader &amp; Edit.")}</p>
           </div>
-          <button id="ocr-pick" class="ui-btn ui-btn-primary shrink-0">${icon("folder-open", 14)}${isBatch ? "Select Files" : "Select Image/PDF"}</button>
+          <button id="ocr-pick" class="ui-btn ui-btn-primary shrink-0">${icon("folder-open", 14)}${isBatch ? L("Pilih File", "Select Files") : L("Pilih Gambar/PDF", "Select Image/PDF")}</button>
         </div>
 
         <div class="flex flex-wrap gap-3 text-xs">
-          <label class="flex items-center gap-1.5"><input id="ocr-deskew" type="checkbox" checked class="checkbox checkbox-xs" /> Auto Deskew</label>
-          <label class="flex items-center gap-1.5"><input id="ocr-denoise" type="checkbox" checked class="checkbox checkbox-xs" /> 3x3 Median Denoise</label>
-          <label class="flex items-center gap-1.5"><input id="ocr-tiling" type="checkbox" checked class="checkbox checkbox-xs" /> High-Res Tiling</label>
+          <label class="flex items-center gap-1.5"><input id="ocr-deskew" type="checkbox" checked class="checkbox checkbox-xs" /> ${L("Deskew Otomatis", "Auto Deskew")}</label>
+          <label class="flex items-center gap-1.5"><input id="ocr-denoise" type="checkbox" checked class="checkbox checkbox-xs" /> ${L("Denoise Median 3x3", "3x3 Median Denoise")}</label>
+          <label class="flex items-center gap-1.5"><input id="ocr-tiling" type="checkbox" checked class="checkbox checkbox-xs" /> ${L("Tiling Resolusi Tinggi", "High-Res Tiling")}</label>
         </div>
 
         <div id="ocr-source-box" class="bg-base-100 border border-base-300 rounded-lg p-3 min-h-60 flex items-center justify-center overflow-auto text-xs text-muted">
-          Select a scanned PNG, JPG, WebP, TIFF, or PDF file to convert into editable Word, Excel, or text formats.
+          ${L("Pilih file pindaian PNG, JPG, WebP, TIFF, atau PDF untuk dikonversi ke format Word, Excel, atau teks.", "Select a scanned PNG, JPG, WebP, TIFF, or PDF file to convert into editable Word, Excel, or text formats.")}
         </div>
 
         <div class="flex flex-wrap gap-2">
-          <button id="ocr-run" class="ui-btn ui-btn-teal flex-1">${icon("sparkles", 15)}Extract Text for Conversion</button>
-          <button id="ocr-open-pdf-direct" class="hidden ui-btn ui-btn-secondary">${icon("file-check", 14)}Open in PDF Reader</button>
+          <button id="ocr-run" class="ui-btn ui-btn-teal flex-1">${icon("sparkles", 15)}${L("Ekstrak Teks untuk Konversi", "Extract Text for Conversion")}</button>
+          <button id="ocr-open-pdf-direct" class="hidden ui-btn ui-btn-secondary">${icon("file-check", 14)}${L("Buka di PDF Reader", "Open in PDF Reader")}</button>
         </div>
       </section>
 
       <section class="bento-card p-5 lg:col-span-7 space-y-3 flex flex-col">
         <div class="flex flex-wrap justify-between items-center gap-2">
           <div>
-            <h2 class="text-base font-semibold">Extracted Document Content &amp; Export</h2>
-            <div id="ocr-stats" class="text-xs text-muted">Run extraction, optionally refine the text below, then export to Word, Excel, Markdown, or TXT.</div>
+            <h2 class="text-base font-semibold">${L("Konten Dokumen Terekstrak &amp; Ekspor", "Extracted Document Content &amp; Export")}</h2>
+            <div id="ocr-stats" class="text-xs text-muted">${L("Jalankan ekstraksi, perbaiki teks di bawah bila perlu, lalu ekspor ke Word, Excel, Markdown, atau TXT.", "Run extraction, optionally refine the text below, then export to Word, Excel, Markdown, or TXT.")}</div>
           </div>
           <div class="flex flex-wrap gap-1.5">
             <button class="ui-btn ui-btn-sm ui-btn-primary ocr-exp" data-fmt="docx">Word (.docx)</button>

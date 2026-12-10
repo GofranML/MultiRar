@@ -16,6 +16,10 @@ use zip::{ZipArchive, ZipWriter};
 
 use multirar_metadata::{inject_jpeg_metadata, inspect_jpeg_segments};
 
+pub mod bg_ai;
+pub mod bg_remove;
+pub use bg_remove::*;
+
 #[derive(Debug, Error)]
 pub enum EditorError {
     #[error("I/O error: {0}")]
@@ -771,7 +775,17 @@ pub fn pdf_apply_inline_edits(
                 ops.push(Operation::new("Tf", vec!["MRHelv".into(), font_sz.into()]));
                 ops.push(Operation::new("TL", vec![leading.into()]));
                 ops.push(Operation::new("rg", vec![tx_r.into(), tx_g.into(), tx_b.into()]));
-                ops.push(Operation::new("Td", vec![ed.x.into(), baseline_y.into()]));
+                ops.push(Operation::new(
+                    "Tm",
+                    vec![
+                        1.into(),
+                        0.into(),
+                        0.into(),
+                        1.into(),
+                        ed.x.into(),
+                        baseline_y.into(),
+                    ],
+                ));
                 for (li, line) in lines.iter().enumerate() {
                     if li > 0 {
                         ops.push(Operation::new("T*", vec![]));
@@ -784,9 +798,40 @@ pub fn pdf_apply_inline_edits(
             applied += 1;
         }
 
-        let content = Content { operations: ops };
-        doc.add_to_page_content(page_id, content)
-            .map_err(|e| EditorError::Failed(e.to_string()))?;
+        // Isolate any existing page CTM/clipping state inside balanced q ... Q so our edits always
+        // render in clean PDF user-space coordinates even if the original stream left unclosed q's.
+        let mut applied_via_replace = false;
+        if let Ok(existing_bytes) = doc.get_page_content(page_id) {
+            if let Ok(mut existing_content) = Content::decode(&existing_bytes) {
+                let mut q_depth: i32 = 0;
+                for op in &existing_content.operations {
+                    match op.operator.as_str() {
+                        "q" => q_depth += 1,
+                        "Q" => q_depth = (q_depth - 1).max(0),
+                        _ => {}
+                    }
+                }
+                let extra_q = (q_depth + 1) as usize;
+                let mut wrapped =
+                    Vec::with_capacity(existing_content.operations.len() + 1 + extra_q + ops.len());
+                wrapped.push(Operation::new("q", vec![]));
+                wrapped.append(&mut existing_content.operations);
+                for _ in 0..extra_q {
+                    wrapped.push(Operation::new("Q", vec![]));
+                }
+                wrapped.extend(ops.clone());
+                if let Ok(encoded) = (Content { operations: wrapped }).encode() {
+                    doc.change_page_content(page_id, encoded)
+                        .map_err(|e| EditorError::Failed(e.to_string()))?;
+                    applied_via_replace = true;
+                }
+            }
+        }
+        if !applied_via_replace {
+            let content = Content { operations: ops };
+            doc.add_to_page_content(page_id, content)
+                .map_err(|e| EditorError::Failed(e.to_string()))?;
+        }
     }
 
     doc.save(dst).map_err(|e| EditorError::Failed(e.to_string()))?;
@@ -1353,5 +1398,72 @@ mod tests {
         let summary = inspect_pdf(&dst, None).unwrap();
         assert_eq!(summary.page_count, 1);
         assert!(summary.page_texts[0].contains("Page One"));
+    }
+
+    #[test]
+    fn pdf_inline_edits_balances_unclosed_q_and_flip_cm() {
+        let dir = tempfile::tempdir().unwrap();
+        let src = dir.path().join("flipped.pdf");
+        let dst = dir.path().join("flipped_out.pdf");
+        let (doc, p1, l1) = PdfDocument::new("Flipped", Mm(210.0), Mm(297.0), "L1");
+        let font = doc.add_builtin_font(BuiltinFont::Helvetica).unwrap();
+        doc.get_page(p1)
+            .get_layer(l1)
+            .use_text("Original", 12.0, Mm(20.0), Mm(250.0), &font);
+        doc.save(&mut std::io::BufWriter::new(File::create(&src).unwrap()))
+            .unwrap();
+
+        // Inject an unclosed `q` and a vertical-flip `1 0 0 -1 0 842 cm` into page 1
+        let mut raw_doc = lopdf::Document::load(&src).unwrap();
+        let page_id = *raw_doc.get_pages().get(&1).unwrap();
+        let mut c = Content::decode(&raw_doc.get_page_content(page_id).unwrap()).unwrap();
+        c.operations.insert(0, Operation::new("q", vec![]));
+        c.operations.insert(
+            1,
+            Operation::new(
+                "cm",
+                vec![1.into(), 0.into(), 0.into(), (-1).into(), 0.into(), 842.into()],
+            ),
+        );
+        raw_doc
+            .change_page_content(page_id, c.encode().unwrap())
+            .unwrap();
+        raw_doc.save(&src).unwrap();
+
+        let applied = pdf_apply_inline_edits(
+            &src,
+            &dst,
+            &[PdfInlineTextEdit {
+                page: 1,
+                x: 56.0,
+                y: 700.0,
+                width: 120.0,
+                height: 16.0,
+                font_size: 12.0,
+                text: "Upright Text".into(),
+                bg_rgb: [1.0, 1.0, 1.0],
+                text_rgb: [0.0, 0.0, 0.0],
+            }],
+        )
+        .unwrap();
+        assert_eq!(applied, 1);
+
+        let out_doc = lopdf::Document::load(&dst).unwrap();
+        let out_page = *out_doc.get_pages().get(&1).unwrap();
+        let out_c = Content::decode(&out_doc.get_page_content(out_page).unwrap()).unwrap();
+        let mut depth = 0i32;
+        let mut saw_tm = false;
+        for op in &out_c.operations {
+            if op.operator == "q" {
+                depth += 1;
+            } else if op.operator == "Q" {
+                depth -= 1;
+            } else if op.operator == "Tm" {
+                saw_tm = true;
+                assert_eq!(depth, 1, "Tm must run at clean outer graphics state depth");
+            }
+        }
+        assert_eq!(depth, 0, "all q/Q operators must be balanced");
+        assert!(saw_tm);
     }
 }

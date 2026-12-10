@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="gfnArmor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2D3244"/>
+      <stop offset="100%" stop-color="#12141A"/>
+    </linearGradient>
+    <linearGradient id="gfnCrystal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#00E5FF"/>
+      <stop offset="48%" stop-color="#9D00FF"/>
+      <stop offset="82%" stop-color="#FF007A"/>
+      <stop offset="100%" stop-color="#FFB800"/>
+    </linearGradient>
+    <linearGradient id="gfnRing1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#00E5FF"/>
+      <stop offset="100%" stop-color="#9D00FF"/>
+    </linearGradient>
+    <linearGradient id="gfnRing2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FF007A"/>
+      <stop offset="100%" stop-color="#FFB800"/>
+    </linearGradient>
+  </defs>
+  <path d="M72 34 L50 34 L16 128 L50 222 L72 222 L42 128 Z" fill="url(#gfnArmor)" stroke="#9D00FF" stroke-width="5" stroke-linejoin="miter"/>
+  <path d="M184 34 L206 34 L240 128 L206 222 L184 222 L214 128 Z" fill="url(#gfnArmor)" stroke="#9D00FF" stroke-width="5" stroke-linejoin="miter"/>
+  <polygon points="36,104 42,104 34,128 42,152 36,152 28,128" fill="#FF007A"/>
+  <polygon points="220,104 214,104 222,128 214,152 220,152 228,128" fill="#00E5FF"/>
+  <ellipse cx="128" cy="128" rx="76" ry="34" fill="none" stroke="url(#gfnRing1)" stroke-width="6" transform="rotate(-32 128 128)"/>
+  <ellipse cx="128" cy="128" rx="76" ry="34" fill="none" stroke="url(#gfnRing2)" stroke-width="6" transform="rotate(32 128 128)"/>
+  <polygon points="128,54 186,88 186,168 128,202 70,168 70,88" fill="url(#gfnCrystal)" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"/>
+  <polygon points="128,54 170,128 86,128" fill="#FFFFFF" opacity="0.24"/>
+  <polygon points="128,202 170,128 86,128" fill="#12141A" opacity="0.22"/>
+  <line x1="128" y1="54" x2="128" y2="202" stroke="#FFFFFF" stroke-width="2" opacity="0.65"/>
+  <line x1="70" y1="88" x2="170" y2="128" stroke="#FFFFFF" stroke-width="2" opacity="0.65"/>
+  <line x1="186" y1="88" x2="86" y2="128" stroke="#FFFFFF" stroke-width="2" opacity="0.65"/>
+  <circle cx="128" cy="128" r="8" fill="#FFFFFF"/>
+</svg>

@@ -1,42 +1,119 @@
 import { baseName, escapeHtml, pickFiles, pickSavePath, safeInvoke } from "../bridge";
 import { icon } from "../icons";
+import { getLang, L, LANGUAGE_OPTIONS, type AppLang } from "../i18n";
 import { animateVaultCrest, getFxMode, renderVaultCrestSvg, setFxMode, triggerImpactBurst } from "../sakuga";
+import {
+  getThemeDef,
+  getThemeDisplayName,
+  isDarkTheme,
+  renderThemeBrandMark,
+  renderThemeGfnEmblem,
+  THEME_BRANDS,
+  type ThemeId,
+} from "../themes";
 import type { NavId } from "../types";
 import type { AppRuntimeContext } from "./home";
 
 export function renderSettingsView(root: HTMLElement, id: NavId, ctx: AppRuntimeContext): void {
   if (id === "settings-appearance") {
     const current = ctx.theme();
+    const currentDef = getThemeDef(current);
+    const darkActive = isDarkTheme(current);
     const fx = getFxMode();
     root.innerHTML = `
-      <div class="bento-card p-5 space-y-5 max-w-2xl">
-        <div>
-          <h1 class="text-xl font-semibold">Appearance &amp; Sakuga VFX</h1>
-          <p class="text-sm text-muted">Switch theme palettes and control WIT Studio x ufotable anime visual effects (PDF Reader always stays calm while reading).</p>
-        </div>
-        <div class="space-y-2">
-          <div class="text-xs font-semibold uppercase tracking-wider text-muted">Color Theme</div>
-          <div class="flex gap-3">
-            <button id="set-light" class="ui-btn ${current === "multirar-light" ? "ui-btn-primary" : "ui-btn-secondary"}">${icon("sun", 15)}Light Theme</button>
-            <button id="set-dark" class="ui-btn ${current === "multirar-dark" ? "ui-btn-primary" : "ui-btn-secondary"}">${icon("moon", 15)}Dark Theme</button>
+      <div class="space-y-4 max-w-4xl">
+        <section class="bento-card p-5 space-y-5">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-semibold">${L("Tampilan, Tema Brand &amp; Efek Visual", "Appearance, Brand Themes &amp; Sakuga VFX")}</h1>
+              <p class="text-sm text-muted">${L("Pilih tema resmi (Classic, SABLE, atau VESPER) dalam mode Terang atau Gelap. Pembaca PDF selalu menjaga mode tenang saat membaca.", "Switch between official themes (Classic, SABLE, or VESPER) in Light or Dark mode. PDF Reader always stays calm while reading.")}</p>
+            </div>
+            <div class="flex items-center gap-2 bg-base-100 border border-base-300 rounded-xl px-3 py-2">
+              ${renderThemeBrandMark(currentDef.brand, 28)}
+              <div class="text-xs">
+                <div class="font-semibold">${escapeHtml(getThemeDisplayName(current))}</div>
+                <div class="text-[11px] text-muted">${escapeHtml(currentDef.badge)} · ${darkActive ? L("Mode Gelap", "Dark Mode") : L("Mode Terang", "Light Mode")}</div>
+              </div>
+            </div>
           </div>
-        </div>
-        <div class="space-y-2 border-t border-base-300 pt-4">
-          <div class="text-xs font-semibold uppercase tracking-wider text-muted">Anime.js Motion &amp; VFX Intensity</div>
-          <div class="flex flex-wrap gap-3">
-            <button id="set-fx-ultra" class="ui-btn ${fx === "ultra" ? "ui-btn-primary" : "ui-btn-secondary"}">${icon("sparkles", 15)}ULTRA (WIT x ufotable Full VFX)</button>
-            <button id="set-fx-calm" class="ui-btn ${fx === "calm" ? "ui-btn-primary" : "ui-btn-secondary"}">CALM (Minimal Studio Motion)</button>
+
+          <div class="space-y-2">
+            <div class="text-xs font-semibold uppercase tracking-wider text-muted">${L("Mode Kecerahan (Tema Aktif)", "Brightness Mode (Active Brand)")}</div>
+            <div class="flex flex-wrap gap-3">
+              <button id="set-light" class="ui-btn ${!darkActive ? "ui-btn-primary" : "ui-btn-secondary"}">${icon("sun", 15)}${L("Mode Terang", "Light Mode")}</button>
+              <button id="set-dark" class="ui-btn ${darkActive ? "ui-btn-primary" : "ui-btn-secondary"}">${icon("moon", 15)}${L("Mode Gelap", "Dark Mode")}</button>
+            </div>
           </div>
-        </div>
+
+          <div class="space-y-3 border-t border-base-300 pt-4">
+            <div class="text-xs font-semibold uppercase tracking-wider text-muted">${L("Koleksi Tema Identitas Brand", "Brand Identity Theme Kits")}</div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              ${THEME_BRANDS.map((group) => {
+                const isBrandActive = currentDef.brand === group.brand;
+                const isLightSelected = current === group.lightId;
+                const isDarkSelected = current === group.darkId;
+                return `
+                  <div class="rounded-xl border ${isBrandActive ? "border-primary bg-primary/5" : "border-base-300 bg-base-100"} p-4 flex flex-col gap-3 transition-colors">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="flex items-center gap-2.5">
+                        ${renderThemeBrandMark(group.brand, 40)}
+                        ${group.brand !== "classic" ? renderThemeGfnEmblem(group.brand, 24) : ""}
+                      </div>
+                      <span class="theme-brand-pill">${escapeHtml(group.codename.split(" ")[0])}</span>
+                    </div>
+                    <div>
+                      <div class="flex items-center gap-1.5">
+                        <h2 class="text-sm font-semibold">${escapeHtml(group.title)}</h2>
+                        ${isBrandActive ? `<span class="badge badge-primary badge-xs">${L("Aktif", "Active")}</span>` : ""}
+                      </div>
+                      <div class="text-[10.5px] font-mono-tech text-muted tracking-wider uppercase mt-0.5">${escapeHtml(group.codename)}</div>
+                      <p class="text-xs text-muted mt-1.5 leading-snug">${escapeHtml(L(group.descId, group.descEn))}</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 pt-0.5">
+                      ${group.swatches.map((hex) => `<span class="theme-swatch-dot" style="background:${hex}" title="${hex}"></span>`).join("")}
+                      <span class="text-[10.5px] font-mono-tech text-muted ml-1">${group.swatches[0]}</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 mt-auto pt-1">
+                      <button type="button" data-theme-pick="${group.lightId}" class="ui-btn ui-btn-sm ${isLightSelected ? "ui-btn-primary" : "ui-btn-secondary"}">
+                        ${icon("sun", 13)}${L("Terang", "Light")}
+                      </button>
+                      <button type="button" data-theme-pick="${group.darkId}" class="ui-btn ui-btn-sm ${isDarkSelected ? "ui-btn-primary" : "ui-btn-secondary"}">
+                        ${icon("moon", 13)}${L("Gelap", "Dark")}
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+
+          <div class="space-y-2 border-t border-base-300 pt-4">
+            <div class="text-xs font-semibold uppercase tracking-wider text-muted">${L("Intensitas Animasi &amp; VFX", "Motion &amp; VFX Intensity")}</div>
+            <div class="flex flex-wrap gap-3">
+              <button id="set-fx-ultra" class="ui-btn ${fx === "ultra" ? "ui-btn-primary" : "ui-btn-secondary"}">${icon("sparkles", 15)}${L("ULTRA (Efek Penuh)", "ULTRA (Full VFX)")}</button>
+              <button id="set-fx-calm" class="ui-btn ${fx === "calm" ? "ui-btn-primary" : "ui-btn-secondary"}">${L("TENANG (Gerakan Minimal)", "CALM (Minimal Motion)")}</button>
+            </div>
+          </div>
+        </section>
       </div>
     `;
     root.querySelector("#set-light")?.addEventListener("click", () => {
-      ctx.setTheme("multirar-light");
-      renderSettingsView(root, id, ctx);
+      const grp = THEME_BRANDS.find((b) => b.brand === currentDef.brand) ?? THEME_BRANDS[0];
+      ctx.setTheme(grp.lightId);
     });
     root.querySelector("#set-dark")?.addEventListener("click", () => {
-      ctx.setTheme("multirar-dark");
-      renderSettingsView(root, id, ctx);
+      const grp = THEME_BRANDS.find((b) => b.brand === currentDef.brand) ?? THEME_BRANDS[0];
+      ctx.setTheme(grp.darkId);
+    });
+    root.querySelectorAll<HTMLButtonElement>("[data-theme-pick]").forEach((btn) => {
+      btn.addEventListener("click", (ev) => {
+        const next = btn.dataset.themePick as ThemeId;
+        if (!next) return;
+        ctx.setTheme(next);
+        const me = ev as MouseEvent;
+        triggerImpactBurst(me.clientX, me.clientY, "cyan", getThemeDef(next).badge);
+        ctx.showToast(`${L("Tema aktif:", "Theme applied:")} ${getThemeDisplayName(next)}`, "success");
+      });
     });
     const syncHdrFx = () => {
       const lbl = document.getElementById("hdr-fx-lbl");
@@ -60,13 +137,13 @@ export function renderSettingsView(root: HTMLElement, id: NavId, ctx: AppRuntime
   if (id === "settings-performance") {
     root.innerHTML = `
       <div class="bento-card p-5 space-y-4 max-w-2xl">
-        <h1 class="text-xl font-semibold">Performance &amp; Resource Limits</h1>
-        <p class="text-sm text-muted">Configure adaptive worker thread pools and streaming buffer ceilings.</p>
+        <h1 class="text-xl font-semibold">${L("Performa &amp; Batas Sumber Daya", "Performance &amp; Resource Limits")}</h1>
+        <p class="text-sm text-muted">${L("Atur kumpulan thread pekerja adaptif dan batas buffer streaming.", "Configure adaptive worker thread pools and streaming buffer ceilings.")}</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-          <button class="ui-btn ui-btn-secondary justify-start perf-btn" data-mode="battery_saver">Battery Saver (2 threads / 128 MiB)</button>
-          <button class="ui-btn ui-btn-secondary justify-start perf-btn" data-mode="balanced">Balanced (50% cores / 512 MiB)</button>
-          <button class="ui-btn ui-btn-secondary justify-start perf-btn" data-mode="performance">Performance (75% cores / 1 GiB)</button>
-          <button class="ui-btn ui-btn-secondary justify-start perf-btn" data-mode="maximum_performance">Maximum Performance (All cores / 2 GiB)</button>
+          <button class="ui-btn ui-btn-secondary justify-start perf-btn" data-mode="battery_saver">${L("Hemat Baterai (2 thread / 128 MiB)", "Battery Saver (2 threads / 128 MiB)")}</button>
+          <button class="ui-btn ui-btn-secondary justify-start perf-btn" data-mode="balanced">${L("Seimbang (50% core / 512 MiB)", "Balanced (50% cores / 512 MiB)")}</button>
+          <button class="ui-btn ui-btn-secondary justify-start perf-btn" data-mode="performance">${L("Performa (75% core / 1 GiB)", "Performance (75% cores / 1 GiB)")}</button>
+          <button class="ui-btn ui-btn-secondary justify-start perf-btn" data-mode="maximum_performance">${L("Performa Maksimal (Semua core / 2 GiB)", "Maximum Performance (All cores / 2 GiB)")}</button>
         </div>
         <div id="perf-status" class="text-xs text-muted"></div>
       </div>
@@ -89,23 +166,24 @@ export function renderSettingsView(root: HTMLElement, id: NavId, ctx: AppRuntime
   if (id === "settings-windows" || id === "settings-associations") {
     root.innerHTML = `
       <div class="bento-card p-5 space-y-4 max-w-3xl">
-        <h1 class="text-xl font-semibold">Windows 11 Explorer Integration &amp; File Associations</h1>
-        <p class="text-sm text-muted">Register or cleanly remove the .gfn archive association, MultiRar.PDF Open-With handler, cascading File Explorer context menu, and Windows 11 Sparse Package IExplorerCommand extension.</p>
-        <div id="win-shell-status" class="bg-base-100 border border-base-300 rounded-lg p-4 text-xs space-y-1.5">Loading registration status...</div>
+        <h1 class="text-xl font-semibold">${L("Integrasi Windows 11 Explorer &amp; Asosiasi File", "Windows 11 Explorer Integration &amp; File Associations")}</h1>
+        <p class="text-sm text-muted">${L("Daftarkan atau hapus asosiasi arsip .gfn, handler Buka-Dengan MultiRar.PDF, menu konteks bertingkat File Explorer, dan ekstensi IExplorerCommand Windows 11.", "Register or cleanly remove the .gfn archive association, MultiRar.PDF Open-With handler, cascading File Explorer context menu, and Windows 11 Sparse Package IExplorerCommand extension.")}</p>
+        <div id="win-shell-status" class="bg-base-100 border border-base-300 rounded-lg p-4 text-xs space-y-1.5">${L("Memuat status pendaftaran...", "Loading registration status...")}</div>
         <div class="flex flex-wrap gap-2">
-          <button id="win-reg" class="ui-btn ui-btn-primary">Register Explorer Context Menu, .gfn &amp; PDF Open-With</button>
-          <button id="win-unreg" class="ui-btn ui-btn-danger">Unregister All Shell Keys</button>
+          <button id="win-reg" class="ui-btn ui-btn-primary">${L("Daftarkan Menu Konteks Explorer, .gfn &amp; PDF", "Register Explorer Context Menu, .gfn &amp; PDF Open-With")}</button>
+          <button id="win-unreg" class="ui-btn ui-btn-danger">${L("Hapus Semua Kunci Shell", "Unregister All Shell Keys")}</button>
         </div>
         <div id="win-reg-msg" class="text-xs"></div>
       </div>
     `;
     const refresh = async () => {
       const st = await safeInvoke<any>("shell_get_status");
+      const regText = (ok: boolean) => (ok ? L("Terdaftar", "Registered") : L("Belum Terdaftar", "Not Registered"));
       (root.querySelector("#win-shell-status")!).innerHTML = `
-        <div>.gfn File Association: <strong>${st.gfn_associated ? "Registered" : "Not Registered"}</strong></div>
-        <div>PDF Open-With Handler (MultiRar.PDF): <strong>${st.pdf_open_with_registered ? "Registered" : "Not Registered"}</strong></div>
-        <div>Cascading Explorer Menu (HKCU): <strong>${st.classic_context_menu_registered ? "Registered" : "Not Registered"}</strong></div>
-        <div>Windows 11 Modern Sparse Package: <strong>${st.sparse_package_registered ? "Registered" : "Not Registered"}</strong></div>
+        <div>${L("Asosiasi File .gfn:", ".gfn File Association:")} <strong>${regText(st.gfn_associated)}</strong></div>
+        <div>${L("Handler Buka-Dengan PDF (MultiRar.PDF):", "PDF Open-With Handler (MultiRar.PDF):")} <strong>${regText(st.pdf_open_with_registered)}</strong></div>
+        <div>${L("Menu Konteks Explorer Bertingkat (HKCU):", "Cascading Explorer Menu (HKCU):")} <strong>${regText(st.classic_context_menu_registered)}</strong></div>
+        <div>${L("Paket Sparse Modern Windows 11:", "Windows 11 Modern Sparse Package:")} <strong>${regText(st.sparse_package_registered)}</strong></div>
         ${st.registered_exe_path ? `<div class="font-mono-tech">Handler: ${escapeHtml(st.registered_exe_path)}</div>` : ""}
       `;
     };
@@ -124,40 +202,43 @@ export function renderSettingsView(root: HTMLElement, id: NavId, ctx: AppRuntime
   }
 
   if (id === "settings-about") {
+    const activeBrand = getThemeDef(ctx.theme()).brand;
     root.innerHTML = `
       <div class="bento-card p-5 space-y-4 max-w-3xl">
         <div class="flex items-start gap-3">
-          <div class="text-primary">${renderVaultCrestSvg(52)}</div>
+          <div class="text-primary flex items-center gap-2">
+            ${activeBrand === "classic" ? renderVaultCrestSvg(52) : `${renderThemeBrandMark(activeBrand, 52)}${renderThemeGfnEmblem(activeBrand, 32)}`}
+          </div>
           <div>
-            <h1 class="text-xl font-semibold">About Multi Rar v2.0 (NIST Post-Quantum Edition)</h1>
-            <p class="text-sm text-muted">Universal File Converter, Compact Post-Quantum .gfn Archive Vault, Acrobat-Class PDF Reader &amp; Direct Editor, and Neural OCR Converter for Windows 11 x64.</p>
+            <h1 class="text-xl font-semibold">${L("Tentang Multi Rar v2.0 (Edisi NIST Post-Quantum)", "About Multi Rar v2.0 (NIST Post-Quantum Edition)")}</h1>
+            <p class="text-sm text-muted">${L("Konverter File Universal, Brankas Arsip .gfn Post-Quantum yang Ringkas, Pembaca &amp; Editor Langsung PDF, Penghapus Latar Offline, dan Konverter OCR Neural untuk Windows 11 x64.", "Universal File Converter, Compact Post-Quantum .gfn Archive Vault, PDF Reader &amp; Direct Editor, Offline Background Remover, and Neural OCR Converter for Windows 11 x64.")}</p>
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div class="bg-base-100 border border-base-300 rounded-lg p-3 space-y-1">
-            <div class="font-semibold mb-1">GFN Format v2 (NIST PQC Standard)</div>
-            <div>Magic: <span class="font-mono-tech">47 46 4E 21</span> (+ GFN v1 backward compatible)</div>
+            <div class="font-semibold mb-1">${L("Format GFN v2 (Standar NIST PQC)", "GFN Format v2 (NIST PQC Standard)")}</div>
+            <div>Magic: <span class="font-mono-tech">47 46 4E 21</span> (${L("+ kompatibel mundur GFN v1", "+ GFN v1 backward compatible")})</div>
             <div>KEM: <strong>NIST FIPS 203 ML-KEM-1024</strong> (Cat 5)</div>
-            <div>Signature: <strong>NIST FIPS 204 ML-DSA-87</strong> (Cat 5)</div>
-            <div>MAC / Integrity: <strong>FIPS 202 HMAC-SHA3-512</strong> + BLAKE3 Merkle</div>
-            <div>Symmetric Cascade: AES-256-GCM + XChaCha20-Poly1305 + Argon2id</div>
+            <div>${L("Tanda Tangan:", "Signature:")} <strong>NIST FIPS 204 ML-DSA-87</strong> (Cat 5)</div>
+            <div>${L("MAC / Integritas:", "MAC / Integrity:")} <strong>FIPS 202 HMAC-SHA3-512</strong> + BLAKE3 Merkle</div>
+            <div>${L("Kaskade Simetris:", "Symmetric Cascade:")} AES-256-GCM + XChaCha20-Poly1305 + Argon2id</div>
           </div>
           <div class="bg-base-100 border border-base-300 rounded-lg p-3">
-            <div class="font-semibold mb-1">Loaded Extensions &amp; Plugins</div>
-            <div id="about-exts">Checking...</div>
+            <div class="font-semibold mb-1">${L("Ekstensi &amp; Plugin Terpasang", "Loaded Extensions &amp; Plugins")}</div>
+            <div id="about-exts">${L("Memeriksa...", "Checking...")}</div>
           </div>
         </div>
-        <div class="text-xs text-muted">Format database count: <span id="about-fmt-count">...</span></div>
+        <div class="text-xs text-muted">${L("Jumlah basis data format:", "Format database count:")} <span id="about-fmt-count">...</span></div>
       </div>
     `;
     animateVaultCrest(root);
     void safeInvoke<any[]>("list_extensions").then((exts) => {
       (root.querySelector("#about-exts")!).innerHTML = exts.length
         ? exts.map((e) => `<div>${escapeHtml(e.name)}</div>`).join("")
-        : "Built-in Rust engines active.";
+        : L("Mesin Rust bawaan aktif.", "Built-in Rust engines active.");
     });
     void safeInvoke<any[]>("list_supported_formats").then((fmts) => {
-      (root.querySelector("#about-fmt-count")!).textContent = `${fmts.length} registered formats`;
+      (root.querySelector("#about-fmt-count")!).textContent = L(`${fmts.length} format terdaftar`, `${fmts.length} registered formats`);
     });
     return;
   }
@@ -170,14 +251,14 @@ export function renderSettingsView(root: HTMLElement, id: NavId, ctx: AppRuntime
             <div class="flex items-start gap-3">
               <div class="text-primary">${renderVaultCrestSvg(54)}</div>
               <div>
-                <span class="manga-kicker mb-1">${icon("shield-check", 12)}NIST Post-Quantum Cryptography</span>
-                <h1 class="text-xl font-semibold">Application &amp; Vault Security Center</h1>
-                <p class="text-xs text-muted mt-0.5">Category-5 quantum-resistant cryptography (FIPS 203 ML-KEM-1024, FIPS 204 ML-DSA-87, FIPS 202 SHA3-512) active for both the application runtime and .gfn archives.</p>
+                <span class="manga-kicker mb-1">${icon("shield-check", 12)}${L("Kriptografi Post-Quantum NIST", "NIST Post-Quantum Cryptography")}</span>
+                <h1 class="text-xl font-semibold">${L("Pusat Keamanan Aplikasi &amp; Brankas", "Application &amp; Vault Security Center")}</h1>
+                <p class="text-xs text-muted mt-0.5">${L("Kriptografi tahan-kuantum Kategori-5 (FIPS 203 ML-KEM-1024, FIPS 204 ML-DSA-87, FIPS 202 SHA3-512) aktif untuk runtime aplikasi dan arsip .gfn.", "Category-5 quantum-resistant cryptography (FIPS 203 ML-KEM-1024, FIPS 204 ML-DSA-87, FIPS 202 SHA3-512) active for both the application runtime and .gfn archives.")}</p>
               </div>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button id="sec-run-selftest" class="ui-btn ui-btn-primary">${icon("zap", 15)}Run NIST PQC Self-Test</button>
-              <button id="sec-gen-keys" class="ui-btn ui-btn-teal">${icon("key", 15)}Generate PQC Keypair</button>
+              <button id="sec-run-selftest" class="ui-btn ui-btn-primary">${icon("zap", 15)}${L("Jalankan Uji Mandiri NIST PQC", "Run NIST PQC Self-Test")}</button>
+              <button id="sec-gen-keys" class="ui-btn ui-btn-teal">${icon("key", 15)}${L("Buat Pasangan Kunci PQC", "Generate PQC Keypair")}</button>
             </div>
           </div>
 
@@ -327,27 +408,45 @@ export function renderSettingsView(root: HTMLElement, id: NavId, ctx: AppRuntime
   }
 
   // General & Compression Defaults
+  const activeLang = getLang();
   root.innerHTML = `
     <div class="bento-card p-5 space-y-4 max-w-3xl">
       <h1 class="text-xl font-semibold">${
-        id === "settings-compression" ? "Default Compression Policies" : "General Application Preferences"
+        id === "settings-compression"
+          ? L("Kebijakan Kompresi Default", "Default Compression Policies")
+          : L("Preferensi Umum & Bahasa Aplikasi", "General Application Preferences")
       }</h1>
+      ${
+        id === "settings-general"
+          ? `<div class="bg-base-100 border border-base-300 rounded-lg p-4 space-y-2 text-xs">
+               <label class="block font-semibold text-sm">${L("Bahasa Antarmuka Aplikasi", "Application Language")}</label>
+               <p class="text-muted">${L("Otomatis mengikuti bahasa pilihan saat instalasi (default: Bahasa Indonesia). Anda dapat mengubahnya kapan saja di sini.", "Automatically follows your installer language selection (default: Indonesian). You can change it anytime here.")}</p>
+               <select id="set-app-lang" class="select select-bordered select-sm w-full max-w-xs mt-1">
+                 ${LANGUAGE_OPTIONS.map((o) => `<option value="${o.code}" ${o.code === activeLang ? "selected" : ""}>${escapeHtml(o.label)}</option>`).join("")}
+               </select>
+             </div>`
+          : ""
+      }
       <div class="space-y-2 text-xs text-base-content/80 bg-base-100 border border-base-300 rounded-lg p-4">
-        <div>Default Archive Mode: <strong>GFN v2 NIST PQC + 4 MiB Solid Zstd L9 + BCJ x86</strong></div>
-        <div>Metadata Preservation: <strong>Zero-Corruption NTFS Timestamps + ADS + Attributes + Per-Entry BLAKE3</strong></div>
-        <div>PDF Opening Behavior: <strong>Direct Instant PDF Reader (Decoupled from OCR Converter)</strong></div>
-        <div>In-Place PDF Editing: <strong>On-Demand Native + Single-Page Neural OCR Edit Mode</strong></div>
+        <div>${L("Mode Arsip Default:", "Default Archive Mode:")} <strong>GFN v2 NIST PQC + 4 MiB Solid Zstd L9 + BCJ x86</strong></div>
+        <div>${L("Pelestarian Metadata:", "Metadata Preservation:")} <strong>Zero-Corruption NTFS Timestamps + ADS + Attributes + Per-Entry BLAKE3</strong></div>
+        <div>${L("Pembukaan PDF:", "PDF Opening Behavior:")} <strong>${L("PDF Reader Instan Langsung (Terpisah dari Konverter OCR)", "Direct Instant PDF Reader (Decoupled from OCR Converter)")}</strong></div>
+        <div>${L("Edit PDF di Tempat:", "In-Place PDF Editing:")} <strong>${L("Mode Edit Teks Native + Neural OCR Per-Halaman", "On-Demand Native + Single-Page Neural OCR Edit Mode")}</strong></div>
       </div>
-      <h2 class="text-sm font-semibold">Recent Diagnostic Log (Secrets Redacted)</h2>
+      <h2 class="text-sm font-semibold">${L("Log Diagnostik Terbaru (Rahasia Disensor)", "Recent Diagnostic Log (Secrets Redacted)")}</h2>
       <div id="set-diag-log" class="bg-base-100 border border-base-300 rounded-lg p-3 max-h-56 overflow-y-auto font-mono-tech text-xs">
-        Loading diagnostics...
+        ${L("Memuat diagnostik...", "Loading diagnostics...")}
       </div>
     </div>
   `;
+  root.querySelector<HTMLSelectElement>("#set-app-lang")?.addEventListener("change", (ev) => {
+    const next = (ev.target as HTMLSelectElement).value as AppLang;
+    ctx.setLanguage?.(next);
+  });
   void safeInvoke<any[]>("get_diagnostics").then((entries) => {
     const el = root.querySelector("#set-diag-log")!;
     el.innerHTML = entries.length
       ? entries.map((e) => `<div>[${escapeHtml(e.level)}] ${escapeHtml(e.module)}: ${escapeHtml(e.message)}</div>`).join("")
-      : "No warnings or errors logged in this session.";
+      : L("Tidak ada peringatan atau galat pada sesi ini.", "No warnings or errors logged in this session.");
   });
 }

@@ -1,4 +1,5 @@
 import { escapeHtml, formatBytes, pickDirectory, pickFiles, pickSavePath, safeInvoke } from "../bridge";
+import { L } from "../i18n";
 import type { FileInspection } from "../types";
 import type { AppRuntimeContext } from "./home";
 
@@ -15,10 +16,10 @@ export function renderConverterView(root: HTMLElement, mode: "converter" | "batc
     const items = ctx.historyList().filter((h) => h.category === "conversion");
     root.innerHTML = `
       <div class="bento-card p-5 space-y-3">
-        <h1 class="text-xl font-semibold">Conversion History</h1>
+        <h1 class="text-xl font-semibold">${L("Riwayat Konversi", "Conversion History")}</h1>
         ${
           items.length === 0
-            ? `<p class="text-sm text-muted">No file conversions completed in this session yet.</p>`
+            ? `<p class="text-sm text-muted">${L("Belum ada konversi file yang selesai pada sesi ini.", "No file conversions completed in this session yet.")}</p>`
             : `<ul class="space-y-2">${items
                 .map(
                   (i) => `<li class="bg-base-100 border border-base-300 rounded-lg p-3 text-xs flex justify-between">
@@ -41,21 +42,21 @@ export function renderConverterView(root: HTMLElement, mode: "converter" | "batc
       <section class="bento-card p-5 lg:col-span-7 space-y-4">
         <div class="flex items-center justify-between">
           <div>
-            <h1 class="text-xl font-semibold">${isBatch ? "Batch & Folder Converter" : "Universal File Converter"}</h1>
-            <p class="text-xs text-muted">Signature-detected input decoding and real encoder serialization across documents, spreadsheets, images, audio, archives, data, 3D meshes, fonts, and certificates.</p>
+            <h1 class="text-xl font-semibold">${isBatch ? L("Konverter Massal & Folder", "Batch & Folder Converter") : L("Konverter File Universal", "Universal File Converter")}</h1>
+            <p class="text-xs text-muted">${L("Deteksi signature otomatis dan serialisasi encoder asli untuk dokumen, spreadsheet, gambar, audio, arsip, data, mesh 3D, font, dan sertifikat.", "Signature-detected input decoding and real encoder serialization across documents, spreadsheets, images, audio, archives, data, 3D meshes, fonts, and certificates.")}</p>
           </div>
-          <button id="conv-pick" class="ui-btn ui-btn-primary">${isBatch ? "Select Files" : "Select File"}</button>
+          <button id="conv-pick" class="ui-btn ui-btn-primary">${isBatch ? L("Pilih File", "Select Files") : L("Pilih File", "Select File")}</button>
         </div>
 
         <div id="conv-inputs" class="bg-base-100 border border-base-300 rounded-lg p-3 text-xs font-mono-tech max-h-28 overflow-y-auto">
-          ${initial ? escapeHtml(isBatch ? ctx.activeFiles.join("\n") : initial) : "No file selected."}
+          ${initial ? escapeHtml(isBatch ? ctx.activeFiles.join("\n") : initial) : L("Belum ada file dipilih.", "No file selected.")}
         </div>
 
         <div id="conv-detect-banner" class="hidden"></div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
           <label class="form-control">
-            <span class="label-text text-xs font-medium mb-1">Target Format</span>
+            <span class="label-text text-xs font-medium mb-1">${L("Format Tujuan", "Target Format")}</span>
             <select id="conv-target" class="select select-bordered select-sm w-full">
               <option value="png">PNG</option>
               <option value="jpg">JPG</option>
@@ -81,23 +82,23 @@ export function renderConverterView(root: HTMLElement, mode: "converter" | "batc
             </select>
           </label>
           <label class="form-control">
-            <span class="label-text text-xs font-medium mb-1">Image Quality (10-100)</span>
+            <span class="label-text text-xs font-medium mb-1">${L("Kualitas Gambar (10-100)", "Image Quality (10-100)")}</span>
             <input id="conv-quality" type="number" min="10" max="100" value="90" class="input input-bordered input-sm w-full" />
           </label>
           <label class="flex items-center gap-2 pt-5 text-xs">
-            <input id="conv-meta" type="checkbox" checked class="checkbox checkbox-xs" /> Preserve EXIF/ICC Metadata
+            <input id="conv-meta" type="checkbox" checked class="checkbox checkbox-xs" /> ${L("Pertahankan Metadata EXIF/ICC", "Preserve EXIF/ICC Metadata")}
           </label>
         </div>
 
         <div id="conv-cap-note" class="text-xs text-muted"></div>
 
-        <button id="conv-run" class="ui-btn ui-btn-teal">${isBatch ? "Convert All to Folder" : "Convert File"}</button>
+        <button id="conv-run" class="ui-btn ui-btn-teal">${isBatch ? L("Konversi Semua ke Folder", "Convert All to Folder") : L("Konversi File", "Convert File")}</button>
       </section>
 
       <section class="bento-card p-5 lg:col-span-5 space-y-3">
-        <h2 class="text-base font-semibold">Conversion Result & Compatibility</h2>
+        <h2 class="text-base font-semibold">${L("Hasil Konversi &amp; Kompatibilitas", "Conversion Result &amp; Compatibility")}</h2>
         <div id="conv-result" class="bg-base-100 border border-base-300 rounded-lg p-4 text-xs space-y-1.5">
-          Select an input file to inspect valid lossless/lossy output formats.
+          ${L("Pilih file input untuk melihat format output lossless/lossy yang didukung.", "Select an input file to inspect valid lossless/lossy output formats.")}
         </div>
       </section>
     </div>

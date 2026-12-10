@@ -80,6 +80,7 @@ symphonia = { version = "0.5", features = ["all"] }
 hound = "3.5"
 ocrs = "0.10"
 rten = "0.21"
+rten-tensor = "0.21"
 
 # Windows / Tauri
 windows = { version = "0.58", features = [

@@ -41,10 +41,11 @@ use multirar_viewer_editor::{
     load_presentation_slides, load_text_document, load_workbook_sheets, pdf_add_annotation,
     pdf_apply_inline_edits, pdf_compress_stream, pdf_delete_pages as viewer_pdf_delete_pages,
     pdf_merge, pdf_rotate_page, pdf_split_extract_pages, pdf_true_redact_text,
-    pdf_update_metadata, save_docx_preserving_package, save_presentation_slides, save_text_document,
-    save_workbook_sheets, DiffLine, ImageEditParams, ImageInfo, OfficeDocBlock,
-    OfficeDocumentModel, PdfAnnotationRequest, PdfInlineTextEdit, PdfSummary, SheetData,
-    SlideModel, TextDocumentData,
+    pdf_update_metadata, remove_background_and_save, remove_background_preview,
+    save_docx_preserving_package, save_presentation_slides, save_text_document,
+    save_workbook_sheets, BgRemoveParams, BgRemovePreview, BgRemoveSaveReport, DiffLine,
+    ImageEditParams, ImageInfo, OfficeDocBlock, OfficeDocumentModel, PdfAnnotationRequest,
+    PdfInlineTextEdit, PdfSummary, SheetData, SlideModel, TextDocumentData,
 };
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, State};
@@ -138,6 +139,87 @@ fn make_progress_cb(app: AppHandle, jobs: Arc<JobManager>) -> ProgressCallback {
     })
 }
 
+fn read_registry_language() -> String {
+    #[cfg(windows)]
+    {
+        use windows::core::PCWSTR;
+        use windows::Win32::System::Registry::{
+            RegCloseKey, RegOpenKeyExW, RegQueryValueExW, HKEY_CURRENT_USER, KEY_READ, REG_SZ,
+        };
+        let subkey: Vec<u16> = "Software\\MultiRar\0".encode_utf16().collect();
+        let val_name: Vec<u16> = "Language\0".encode_utf16().collect();
+        unsafe {
+            let mut hkey = std::mem::zeroed();
+            if RegOpenKeyExW(HKEY_CURRENT_USER, PCWSTR(subkey.as_ptr()), 0, KEY_READ, &mut hkey).is_ok() {
+                let mut buf = [0u16; 32];
+                let mut byte_len = (buf.len() * 2) as u32;
+                let mut kind = REG_SZ;
+                let ok = RegQueryValueExW(
+                    hkey,
+                    PCWSTR(val_name.as_ptr()),
+                    None,
+                    Some(&mut kind),
+                    Some(buf.as_mut_ptr() as *mut u8),
+                    Some(&mut byte_len),
+                )
+                .is_ok();
+                let _ = RegCloseKey(hkey);
+                if ok && byte_len >= 2 {
+                    let u16_len = (byte_len as usize / 2).min(buf.len());
+                    let s = String::from_utf16_lossy(&buf[..u16_len])
+                        .trim_end_matches('\0')
+                        .trim()
+                        .to_string();
+                    if !s.is_empty() {
+                        return s;
+                    }
+                }
+            }
+        }
+    }
+    "id".to_string()
+}
+
+fn write_registry_language(lang: &str) -> Result<(), String> {
+    #[cfg(windows)]
+    {
+        use windows::core::PCWSTR;
+        use windows::Win32::System::Registry::{
+            RegCloseKey, RegCreateKeyW, RegSetValueExW, HKEY_CURRENT_USER, REG_SZ,
+        };
+        let subkey: Vec<u16> = "Software\\MultiRar\0".encode_utf16().collect();
+        let val_name: Vec<u16> = "Language\0".encode_utf16().collect();
+        let mut data: Vec<u16> = lang.encode_utf16().collect();
+        data.push(0);
+        unsafe {
+            let mut hkey = std::mem::zeroed();
+            RegCreateKeyW(HKEY_CURRENT_USER, PCWSTR(subkey.as_ptr()), &mut hkey)
+                .ok()
+                .map_err(|e| e.to_string())?;
+            let bytes = std::slice::from_raw_parts(data.as_ptr() as *const u8, data.len() * 2);
+            let res = RegSetValueExW(hkey, PCWSTR(val_name.as_ptr()), 0, REG_SZ, Some(bytes))
+                .ok()
+                .map_err(|e| e.to_string());
+            let _ = RegCloseKey(hkey);
+            res?;
+        }
+    }
+    let _ = lang;
+    Ok(())
+}
+
+#[tauri::command]
+fn get_app_language() -> String {
+    read_registry_language()
+}
+
+#[tauri::command]
+fn set_app_language(lang: String) -> Result<String, String> {
+    let clean = lang.trim().to_string();
+    write_registry_language(&clean)?;
+    Ok(clean)
+}
+
 #[tauri::command]
 fn get_startup_intent(state: State<'_, AppState>) -> StartupLaunchIntent {
     state.startup_intent.clone()
@@ -161,6 +243,13 @@ fn window_toggle_fullscreen(window: tauri::WebviewWindow) -> Result<bool, String
     let next = !window.is_fullscreen().unwrap_or(false);
     window.set_fullscreen(next).map_err(|e| e.to_string())?;
     Ok(next)
+}
+
+#[tauri::command]
+fn window_set_zoom(window: tauri::WebviewWindow, zoom: f64) -> Result<f64, String> {
+    let clamped = zoom.clamp(0.65, 2.0);
+    window.set_zoom(clamped).map_err(|e| e.to_string())?;
+    Ok(clamped)
 }
 
 #[tauri::command]
@@ -668,6 +757,31 @@ fn editor_save_image(src: String, dst: String, params: ImageEditParams) -> Resul
 }
 
 #[tauri::command]
+async fn editor_remove_bg_preview(
+    src: String,
+    params: BgRemoveParams,
+) -> Result<BgRemovePreview, String> {
+    tokio::task::spawn_blocking(move || remove_background_preview(Path::new(&src), &params))
+        .await
+        .map_err(|e| e.to_string())?
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn editor_remove_bg_save(
+    src: String,
+    dst: String,
+    params: BgRemoveParams,
+) -> Result<BgRemoveSaveReport, String> {
+    tokio::task::spawn_blocking(move || {
+        remove_background_and_save(Path::new(&src), Path::new(&dst), &params)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+    .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 fn editor_load_office_doc(path: String) -> Result<OfficeDocumentModel, String> {
     load_office_document(Path::new(&path)).map_err(|e| e.to_string())
 }
@@ -972,9 +1086,11 @@ fn main() {
     };
 
     let startup_intent = parse_startup_intent();
+    let app_lang = read_registry_language();
+    let init_intent_json = serde_json::to_string(&startup_intent).unwrap_or_else(|_| "null".to_string());
+    let init_lang_json = serde_json::to_string(&app_lang).unwrap_or_else(|_| "\"id\"".to_string());
     let init_intent_script = format!(
-        "window.__MULTIRAR_STARTUP_INTENT__ = {};",
-        serde_json::to_string(&startup_intent).unwrap_or_else(|_| "null".to_string())
+        "window.__MULTIRAR_STARTUP_INTENT__ = {init_intent_json};\nwindow.__MULTIRAR_APP_LANG__ = {init_lang_json};"
     );
 
     let state = AppState {
@@ -1017,10 +1133,13 @@ fn main() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            get_app_language,
+            set_app_language,
             get_startup_intent,
             get_telemetry,
             window_set_fullscreen,
             window_toggle_fullscreen,
+            window_set_zoom,
             set_performance_mode,
             get_performance_mode,
             cancel_job,
@@ -1056,6 +1175,8 @@ fn main() {
             editor_diff_texts,
             editor_inspect_image,
             editor_save_image,
+            editor_remove_bg_preview,
+            editor_remove_bg_save,
             editor_load_office_doc,
             editor_save_docx,
             editor_load_sheets,

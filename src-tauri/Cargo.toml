@@ -19,6 +19,7 @@ tokio.workspace = true
 walkdir.workspace = true
 chrono.workspace = true
 zeroize.workspace = true
+windows.workspace = true
 
 multirar-core = { path = "../crates/multirar-core" }
 multirar-detect = { path = "../crates/multirar-detect" }

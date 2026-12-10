@@ -1,3 +1,5 @@
+import { L } from "./i18n";
+
 export type NavId =
   | "dashboard"
   | "recent"
@@ -16,6 +18,7 @@ export type NavId =
   | "view-audio"
   | "view-pdf"
   | "view-text"
+  | "bg-remover"
   | "ocr-workspace"
   | "batch-ocr"
   | "ocr-history"
@@ -33,66 +36,71 @@ export interface NavGroup {
   items: { id: NavId; label: string; badge?: string }[];
 }
 
-export const NAV_GROUPS: NavGroup[] = [
-  {
-    group: "Home",
-    items: [
-      { id: "dashboard", label: "Dashboard" },
-      { id: "recent", label: "Recent Files" },
-      { id: "favorites", label: "Favorites" },
-      { id: "history", label: "Processing History" },
-    ],
-  },
-  {
-    group: "Compression",
-    items: [
-      { id: "compress", label: "Compress File" },
-      { id: "extract", label: "Extract Archive" },
-      { id: "gfn-archive", label: "GFN Vault", badge: "PQC" },
-      { id: "archive-manager", label: "Archive Explorer" },
-    ],
-  },
-  {
-    group: "Conversion",
-    items: [
-      { id: "converter", label: "File Converter" },
-      { id: "batch-converter", label: "Batch Converter" },
-      { id: "conversion-history", label: "Conversion History" },
-    ],
-  },
-  {
-    group: "Viewer & Editor",
-    items: [
-      { id: "view-pdf", label: "PDF Reader & Edit", badge: "PDF" },
-      { id: "view-documents", label: "Documents" },
-      { id: "view-images", label: "Images" },
-      { id: "view-videos", label: "Videos" },
-      { id: "view-audio", label: "Audio" },
-      { id: "view-text", label: "Text Editor" },
-    ],
-  },
-  {
-    group: "OCR Converter",
-    items: [
-      { id: "ocr-workspace", label: "OCR to Word / Excel" },
-      { id: "batch-ocr", label: "Batch OCR Convert" },
-      { id: "ocr-history", label: "OCR History" },
-    ],
-  },
-  {
-    group: "Settings",
-    items: [
-      { id: "settings-general", label: "General" },
-      { id: "settings-appearance", label: "Appearance" },
-      { id: "settings-performance", label: "Performance" },
-      { id: "settings-compression", label: "Compression" },
-      { id: "settings-security", label: "Security" },
-      { id: "settings-associations", label: "File Associations" },
-      { id: "settings-windows", label: "Windows Integration" },
-      { id: "settings-about", label: "About" },
-    ],
-  },
-];
+export function getNavGroups(): NavGroup[] {
+  return [
+    {
+      group: L("Beranda", "Home"),
+      items: [
+        { id: "dashboard", label: L("Dasbor", "Dashboard") },
+        { id: "recent", label: L("File Terbaru", "Recent Files") },
+        { id: "favorites", label: L("Favorit", "Favorites") },
+        { id: "history", label: L("Riwayat Proses", "Processing History") },
+      ],
+    },
+    {
+      group: L("Kompresi", "Compression"),
+      items: [
+        { id: "compress", label: L("Kompres File", "Compress File") },
+        { id: "extract", label: L("Ekstrak Arsip", "Extract Archive") },
+        { id: "gfn-archive", label: L("Brankas GFN", "GFN Vault"), badge: "PQC" },
+        { id: "archive-manager", label: L("Penjelajah Arsip", "Archive Explorer") },
+      ],
+    },
+    {
+      group: L("Konversi", "Conversion"),
+      items: [
+        { id: "converter", label: L("Konverter File", "File Converter") },
+        { id: "batch-converter", label: L("Konversi Massal", "Batch Converter") },
+        { id: "conversion-history", label: L("Riwayat Konversi", "Conversion History") },
+      ],
+    },
+    {
+      group: L("Penampil & Editor", "Viewer & Editor"),
+      items: [
+        { id: "view-pdf", label: L("Baca & Edit PDF", "PDF Reader & Edit"), badge: "PDF" },
+        { id: "view-documents", label: L("Dokumen", "Documents") },
+        { id: "view-images", label: L("Gambar", "Images") },
+        { id: "bg-remover", label: L("Hapus Latar", "Background Remover"), badge: "OFFLINE" },
+        { id: "view-videos", label: L("Video", "Videos") },
+        { id: "view-audio", label: L("Audio", "Audio") },
+        { id: "view-text", label: L("Editor Teks", "Text Editor") },
+      ],
+    },
+    {
+      group: L("Konverter OCR", "OCR Converter"),
+      items: [
+        { id: "ocr-workspace", label: L("OCR ke Word / Excel", "OCR to Word / Excel") },
+        { id: "batch-ocr", label: L("OCR Massal", "Batch OCR Convert") },
+        { id: "ocr-history", label: L("Riwayat OCR", "OCR History") },
+      ],
+    },
+    {
+      group: L("Pengaturan", "Settings"),
+      items: [
+        { id: "settings-general", label: L("Umum & Bahasa", "General") },
+        { id: "settings-appearance", label: L("Tampilan", "Appearance") },
+        { id: "settings-performance", label: L("Performa", "Performance") },
+        { id: "settings-compression", label: L("Kompresi", "Compression") },
+        { id: "settings-security", label: L("Keamanan", "Security") },
+        { id: "settings-associations", label: L("Asosiasi File", "File Associations") },
+        { id: "settings-windows", label: L("Integrasi Windows", "Windows Integration") },
+        { id: "settings-about", label: L("Tentang", "About") },
+      ],
+    },
+  ];
+}
+
+export const NAV_GROUPS: NavGroup[] = getNavGroups();
 
 export interface ProgressEventPayload {
   job_id: string;
