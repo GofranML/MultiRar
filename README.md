@@ -10,6 +10,8 @@
   </p>
 
   <p>
+    <a href="https://github.com/GofranML/MultiRar/releases/latest/download/MultiRar-Setup.exe"><img src="https://img.shields.io/badge/Unduh%20Installer-MultiRar--Setup.exe-4E5CE6.svg?style=for-the-badge&logo=windows11&logoColor=FFFFFF" alt="Unduh Installer MultiRar-Setup.exe" /></a>
+    <a href="https://github.com/GofranML/MultiRar/releases/latest/download/MultiRar-Portable-x64.zip"><img src="https://img.shields.io/badge/Unduh%20Portable-MultiRar--Portable--x64.zip-181B22.svg?style=for-the-badge&logo=windows11&logoColor=5CE1FF" alt="Unduh Portable ZIP" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/Lisensi-MIT-4E5CE6.svg?style=for-the-badge" alt="Lisensi MIT" /></a>
     <img src="https://img.shields.io/badge/Platform-Windows%2011%20(64--bit)-181B22.svg?style=for-the-badge&logo=windows11&logoColor=5CE1FF" alt="Windows 11 64-bit" />
     <img src="https://img.shields.io/badge/Dibangun%20dengan-Rust%20%2B%20Tauri%20v2-E84A27.svg?style=for-the-badge&logo=rust&logoColor=F2F4F8" alt="Rust + Tauri v2" />
@@ -20,6 +22,14 @@
 ---
 
 **Multi Rar** adalah aplikasi desktop Windows 11 64-bit yang dibangun dengan **Rust** dan **Tauri v2**, mengusung sistem desain tunggal **SABLE** (*The Polymorphic Sovereign*). Aplikasi ini menyatukan kompresi multi-algoritma, brankas arsip terenkripsi Post-Quantum `.gfn`, deteksi format file berbasis signature, konversi file universal, penampil dan editor dokumen/PDF/gambar/media, penghapus latar gambar offline, OCR neural offline, avatar pet SABLE interaktif di layar, serta integrasi Windows File Explorer dalam satu workstation yang berjalan sepenuhnya secara offline.
+
+## Unduh Aplikasi (Windows 11 64-bit)
+
+Paket instalasi dan arsip portabel **Multi Rar** tersedia melalui halaman **GitHub Releases** (tidak disertakan langsung di repositori Git karena berukuran besar):
+
+- **Installer Windows (`.exe`)**: [Unduh MultiRar-Setup.exe](https://github.com/GofranML/MultiRar/releases/latest/download/MultiRar-Setup.exe)
+- **Versi Portabel (`.zip`)**: [Unduh MultiRar-Portable-x64.zip](https://github.com/GofranML/MultiRar/releases/latest/download/MultiRar-Portable-x64.zip)
+- **Semua Rilis & Catatan Versi**: [GitHub Releases MultiRar](https://github.com/GofranML/MultiRar/releases/latest)
 
 ## Sistem Desain & Tema SABLE
 
@@ -43,7 +53,7 @@ Seluruh antarmuka **Multi Rar**—mulai dari efek visual (*Sakuga VFX*), animasi
 
 | Dasbor Utama (Mode Terang) | Studio Arsip Terenkripsi `.gfn` (Mode Gelap) |
 | :---: | :---: |
-| ![Dasbor Multi Rar Mode Terang](.playwright-mcp/multirar_dashboard_light.png) | ![Multi Rar GFN Mode Gelap](.playwright-mcp/multirar_gfn_dark.png) |
+| ![Dasbor Multi Rar Mode Terang](assets/screenshots/multirar_dashboard_light.png) | ![Multi Rar GFN Mode Gelap](assets/screenshots/multirar_gfn_dark.png) |
 
 ## Kemampuan Utama
 

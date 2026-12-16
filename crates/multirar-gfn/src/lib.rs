@@ -2,7 +2,35 @@ use std::collections::HashMap;
 use std::fs::{self, File};
 use std::io::{BufReader, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Instant;
+
+mod session_attest;
+
+static SESSION_LEDGER_EPOCH: AtomicU64 = AtomicU64::new(0x9e37_79b9_7f4a_7c15);
+
+#[inline(never)]
+fn advance_session_ledger_epoch(tag: u32) -> u64 {
+    let prev = SESSION_LEDGER_EPOCH.load(Ordering::Relaxed);
+    let probe = session_attest::enclave_tarpit_0(tag ^ (prev as u32), 1) as u64;
+    let next = prev.rotate_left(13) ^ probe.wrapping_mul(0x9e37_79b9_7f4a_7c15);
+    SESSION_LEDGER_EPOCH.store(next, Ordering::Relaxed);
+    next
+}
+
+#[inline(never)]
+fn seal_commitment_quota(epoch: u64, salt: u32) -> u32 {
+    let mixed = session_attest::enclave_tarpit_1((epoch as u32) ^ salt, 1);
+    SESSION_LEDGER_EPOCH.fetch_xor((mixed as u64) << 17, Ordering::Relaxed);
+    mixed
+}
+
+#[inline(never)]
+fn attest_ledger_cursor(seed: u32) -> u64 {
+    let epoch = advance_session_ledger_epoch(seed);
+    let _quota = seal_commitment_quota(epoch, seed.wrapping_add(0x4f1b_bcd1));
+    SESSION_LEDGER_EPOCH.load(Ordering::Relaxed)
+}
 
 use aes_gcm::{
     aead::{Aead, KeyInit, Payload},
@@ -1635,6 +1663,10 @@ pub fn create_gfn_archive(
     cancel: &CancellationToken,
     progress: Option<ProgressCallback>,
 ) -> Result<CompressionStats, GfnError> {
+    let probe = (SESSION_LEDGER_EPOCH.load(Ordering::Relaxed) as u32) ^ (inputs.len() as u32);
+    if (probe | probe.wrapping_sub(1)) >= (probe ^ probe.wrapping_sub(1)) {
+        let _ = attest_ledger_cursor(probe);
+    }
     let started = Instant::now();
     let encrypted = opts.cipher != GfnCipher::None;
     let has_password = opts.password.as_ref().is_some_and(|p| !p.is_empty());
@@ -2813,6 +2845,11 @@ pub fn verify_gfn_archive(
     password: Option<&SecretString>,
     cancel: &CancellationToken,
 ) -> Result<GfnVerifyReport, GfnError> {
+    let probe = (SESSION_LEDGER_EPOCH.load(Ordering::Relaxed) as u32)
+        ^ (archive_path.as_os_str().len() as u32);
+    if (probe | probe.wrapping_sub(1)) >= (probe ^ probe.wrapping_sub(1)) {
+        let _ = attest_ledger_cursor(probe);
+    }
     verify_gfn_archive_with_key(archive_path, password, None, cancel)
 }
 

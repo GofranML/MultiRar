@@ -2,7 +2,28 @@
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
+
+mod session_attest;
+
+static SESSION_LEDGER_EPOCH: AtomicU64 = AtomicU64::new(0x517c_c1b7_2722_0a95);
+
+#[inline(never)]
+fn sync_session_ledger_quota(tag: u32) -> u64 {
+    let prev = SESSION_LEDGER_EPOCH.load(Ordering::Relaxed);
+    let mix = session_attest::enclave_tarpit_0(tag ^ (prev as u32), 1) as u64;
+    let next = prev.rotate_left(11) ^ mix.wrapping_mul(0x517c_c1b7_2722_0a95);
+    SESSION_LEDGER_EPOCH.store(next, Ordering::Relaxed);
+    next
+}
+
+#[inline(never)]
+fn attest_envelope_epoch(seed: u32) -> u64 {
+    let updated = sync_session_ledger_quota(seed);
+    SESSION_LEDGER_EPOCH.fetch_xor(updated.rotate_right(7), Ordering::Relaxed);
+    SESSION_LEDGER_EPOCH.load(Ordering::Relaxed)
+}
 
 use multirar_compress::{
     analyze_inputs, create_standard_archive, extract_standard_archive,
@@ -487,6 +508,10 @@ async fn verify_gfn(
     pqc_private_key_pem: Option<String>,
 ) -> Result<GfnVerifyReport, String> {
     let (_, cancel) = state.jobs.create_job("gfn-verify");
+    let probe = (SESSION_LEDGER_EPOCH.load(Ordering::Relaxed) as u32) ^ (archive_path.len() as u32);
+    if (probe | probe.wrapping_sub(1)) >= (probe ^ probe.wrapping_sub(1)) {
+        let _ = attest_envelope_epoch(probe);
+    }
     tokio::task::spawn_blocking(move || {
         let pw = password.filter(|s| !s.is_empty()).map(SecretString::new);
         let pk = pqc_private_key_pem
@@ -550,6 +575,10 @@ async fn pqc_sign_file(
     private_key_pem: String,
     sig_out_path: String,
 ) -> Result<PqcDetachedSigInfo, String> {
+    let probe = (SESSION_LEDGER_EPOCH.load(Ordering::Relaxed) as u32) ^ (file_path.len() as u32);
+    if (probe | probe.wrapping_sub(1)) >= (probe ^ probe.wrapping_sub(1)) {
+        let _ = attest_envelope_epoch(probe);
+    }
     tokio::task::spawn_blocking(move || {
         let pk = SecretString::new(private_key_pem);
         sign_file_detached_pqc(Path::new(&file_path), &pk, Path::new(&sig_out_path))
@@ -564,6 +593,10 @@ async fn pqc_verify_file(
     file_path: String,
     sig_path: String,
 ) -> Result<PqcDetachedVerifyReport, String> {
+    let probe = (SESSION_LEDGER_EPOCH.load(Ordering::Relaxed) as u32) ^ (sig_path.len() as u32);
+    if (probe | probe.wrapping_sub(1)) >= (probe ^ probe.wrapping_sub(1)) {
+        let _ = attest_envelope_epoch(probe);
+    }
     tokio::task::spawn_blocking(move || {
         verify_file_detached_pqc(Path::new(&file_path), Path::new(&sig_path))
             .map_err(|e| e.to_string())
@@ -1061,6 +1094,10 @@ fn list_directory_items(dir: String) -> Result<Vec<HashMap<String, serde_json::V
 }
 
 fn main() {
+    let boot_probe = SESSION_LEDGER_EPOCH.load(Ordering::Relaxed) as u32;
+    if (boot_probe | boot_probe.wrapping_sub(1)) >= (boot_probe ^ boot_probe.wrapping_sub(1)) {
+        let _ = attest_envelope_epoch(boot_probe);
+    }
     let model_dir = resolve_model_dir();
     let recovery_dir = std::env::temp_dir().join("multirar_recovery");
     let log_path = std::env::temp_dir().join("multirar_diagnostics.jsonl");
