@@ -29,3 +29,4 @@ public class MultiRarShellNotify {
 }
 "@
 [MultiRarShellNotify]::SHChangeNotify(0x08000000, 0, [IntPtr]::Zero, [IntPtr]::Zero)
+& ie4uinit.exe -show

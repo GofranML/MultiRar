@@ -145,6 +145,7 @@ Section "$(SEC_CORE)" SecCore
   File "..\dist\multirar-cli.exe"
   File "..\dist\multirar_shell_ext.dll"
   File "..\src-tauri\icons\icon.ico"
+  File "..\src-tauri\icons\gfn_file_icon.ico"
 
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   ${If} $NoRegistry == "0"
@@ -183,7 +184,7 @@ Section "$(SEC_SHELL)" SecShell
     ; Register .gfn file association and cascading context menu under HKCU
     WriteRegStr HKCU "Software\Classes\.gfn" "" "MultiRar.GFN"
     WriteRegStr HKCU "Software\Classes\MultiRar.GFN" "" "Multi Rar GFN Archive"
-    WriteRegStr HKCU "Software\Classes\MultiRar.GFN\DefaultIcon" "" "$INSTDIR\${APP_EXE},0"
+    WriteRegStr HKCU "Software\Classes\MultiRar.GFN\DefaultIcon" "" "$INSTDIR\gfn_file_icon.ico,0"
     WriteRegStr HKCU "Software\Classes\MultiRar.GFN\shell\open\command" "" '"$INSTDIR\${APP_EXE}" --open "%1"'
     WriteRegStr HKCU "Software\Classes\MultiRar.GFN\shell\extract_here" "" "Extract Here (Multi Rar)"
     WriteRegStr HKCU "Software\Classes\MultiRar.GFN\shell\extract_here\command" "" '"$INSTDIR\${APP_EXE}" --extract-here "%1"'
@@ -193,9 +194,14 @@ Section "$(SEC_SHELL)" SecShell
     ; Non-destructive Windows Open-With ProgID for direct PDF opening in Multi Rar PDF Studio
     WriteRegStr HKCU "Software\Classes\.pdf\OpenWithProgids" "MultiRar.PDF" ""
     WriteRegStr HKCU "Software\Classes\MultiRar.PDF" "" "Multi Rar PDF Document"
-    WriteRegStr HKCU "Software\Classes\MultiRar.PDF\DefaultIcon" "" "$INSTDIR\${APP_EXE},0"
+    WriteRegStr HKCU "Software\Classes\MultiRar.PDF\DefaultIcon" "" "$INSTDIR\gfn_file_icon.ico,0"
     WriteRegStr HKCU "Software\Classes\MultiRar.PDF\shell\open" "" "Open with Multi Rar PDF Studio"
     WriteRegStr HKCU "Software\Classes\MultiRar.PDF\shell\open\command" "" '"$INSTDIR\${APP_EXE}" --open "%1"'
+
+    ; Ensure Windows 11 Open-With / Applications\MultiRar.exe uses the SABLE file emblem
+    WriteRegStr HKCU "Software\Classes\Applications\${APP_EXE}" "FriendlyAppName" "${APP_NAME}"
+    WriteRegStr HKCU "Software\Classes\Applications\${APP_EXE}\DefaultIcon" "" "$INSTDIR\gfn_file_icon.ico,0"
+    WriteRegStr HKCU "Software\Classes\Applications\${APP_EXE}\shell\open\command" "" '"$INSTDIR\${APP_EXE}" --open "%1"'
 
     WriteRegStr HKCU "Software\Classes\*\shell\MultiRar" "MUIVerb" "Multi Rar"
     WriteRegStr HKCU "Software\Classes\*\shell\MultiRar" "Icon" "$INSTDIR\${APP_EXE},0"
@@ -245,6 +251,7 @@ Section "Uninstall"
     DeleteRegKey HKCU "Software\Classes\.gfn"
     DeleteRegKey HKCU "Software\Classes\MultiRar.GFN"
     DeleteRegKey HKCU "Software\Classes\MultiRar.PDF"
+    DeleteRegKey HKCU "Software\Classes\Applications\${APP_EXE}"
     DeleteRegValue HKCU "Software\Classes\.pdf\OpenWithProgids" "MultiRar.PDF"
     DeleteRegKey HKCU "Software\Classes\*\shell\MultiRar"
     DeleteRegKey HKCU "Software\Classes\Directory\shell\MultiRar"
@@ -264,6 +271,7 @@ Section "Uninstall"
   Delete "$INSTDIR\multirar-cli.exe"
   Delete "$INSTDIR\multirar_shell_ext.dll"
   Delete "$INSTDIR\icon.ico"
+  Delete "$INSTDIR\gfn_file_icon.ico"
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR"
 SectionEnd

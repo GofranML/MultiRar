@@ -99,12 +99,13 @@ Copy-Item "$Root\target\release\MultiRar.exe" "$Dist\MultiRar.exe" -Force
 Copy-Item "$Root\target\release\multirar_shell_ext.dll" "$Dist\multirar_shell_ext.dll" -Force
 Copy-Item "$Root\target\release\multirar-cli.exe" "$Dist\multirar-cli.exe" -Force
 Copy-Item "$Root\src-tauri\icons\icon.ico" "$Dist\icon.ico" -Force
+Copy-Item "$Root\src-tauri\icons\gfn_file_icon.ico" "$Dist\gfn_file_icon.ico" -Force
 Copy-Item "$Root\assets\models\*.rten" "$Dist\assets\models\" -Force
 Copy-Item "$Root\installer\sparse\AppxManifest.xml" "$Dist\sparse\AppxManifest.xml" -Force
 Copy-Item "$Root\installer\Assets\*.png" "$Dist\sparse\Assets\" -Force
 
 Write-Host "3a. Hardening Staged Native PE Binaries in dist\ with BLA (bankrupt)..."
-$peHardenOut = & bla.cmd harden $Dist --intensity bankrupt --exclude "sparse/**" --exclude "assets/**" --exclude "MultiRar-Setup.exe" --exclude "MultiRar-Portable-x64.zip" --json | Out-String
+$peHardenOut = & bla.cmd harden $Dist --intensity bankrupt --exclude "sparse/**" --exclude "assets/**" --exclude "*.ico" --exclude "MultiRar-Setup.exe" --exclude "MultiRar-Portable-x64.zip" --json | Out-String
 if ($LASTEXITCODE -ne 0) {
     Write-Host $peHardenOut
     exit $LASTEXITCODE
@@ -134,6 +135,7 @@ Copy-Item "$Dist\MultiRar.exe" "$PortableStaging\MultiRar.exe" -Force
 Copy-Item "$Dist\multirar_shell_ext.dll" "$PortableStaging\multirar_shell_ext.dll" -Force
 Copy-Item "$Dist\multirar-cli.exe" "$PortableStaging\multirar-cli.exe" -Force
 Copy-Item "$Dist\icon.ico" "$PortableStaging\icon.ico" -Force
+Copy-Item "$Dist\gfn_file_icon.ico" "$PortableStaging\gfn_file_icon.ico" -Force
 Copy-Item "$Dist\assets\models\*.rten" "$PortableStaging\assets\models\" -Force
 Copy-Item "$Dist\sparse\AppxManifest.xml" "$PortableStaging\sparse\AppxManifest.xml" -Force
 Copy-Item "$Dist\sparse\MultiRarShell.msix" "$PortableStaging\sparse\MultiRarShell.msix" -Force

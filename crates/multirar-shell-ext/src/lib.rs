@@ -183,6 +183,24 @@ pub fn notify_shell_change() {
     unsafe {
         SHChangeNotify(SHCNE_ASSOCCHANGED, 0, std::ptr::null(), std::ptr::null());
     }
+    let _ = run_hidden("ie4uinit.exe", &["-show"], &[]);
+}
+
+pub fn resolve_file_icon_location(install_dir: &Path) -> String {
+    let direct = install_dir.join("gfn_file_icon.ico");
+    if direct.is_file() {
+        return format!("{},0", direct.display());
+    }
+    if let Some(dev_ico) = install_dir
+        .parent()
+        .and_then(Path::parent)
+        .map(|root| root.join("src-tauri").join("icons").join("gfn_file_icon.ico"))
+    {
+        if dev_ico.is_file() {
+            return format!("{},0", dev_ico.display());
+        }
+    }
+    format!("{},0", install_dir.join("MultiRar.exe").display())
 }
 
 fn resolve_exe_path() -> PathBuf {
@@ -645,18 +663,20 @@ pub fn register_shell_integration(install_dir: &Path) -> Result<String, std::io:
     let exe_str = exe.display().to_string();
     let install_str = install_dir.display().to_string();
     let icon_str = format!("{exe_str},0");
+    let file_icon_str = resolve_file_icon_location(install_dir);
     let cmd = |flag: &str| format!("\"{exe_str}\" {flag} \"%1\"");
     let star = r"HKCU\Software\Classes\*\shell\MultiRar";
     let dir = r"HKCU\Software\Classes\Directory\shell\MultiRar";
     let gfn = r"HKCU\Software\Classes\MultiRar.GFN";
     let pdf = r"HKCU\Software\Classes\MultiRar.PDF";
+    let app = r"HKCU\Software\Classes\Applications\MultiRar.exe";
 
     // Per-user HKCU registry keys (never requires elevation, cleanly reversible)
     let mut entries: Vec<(String, Option<&str>, String)> = vec![
         (r"HKCU\Software\MultiRar".into(), Some("InstallDir"), install_str),
         (r"HKCU\Software\Classes\.gfn".into(), None, "MultiRar.GFN".into()),
         (gfn.into(), None, "Multi Rar GFN Archive".into()),
-        (format!(r"{gfn}\DefaultIcon"), None, icon_str.clone()),
+        (format!(r"{gfn}\DefaultIcon"), None, file_icon_str.clone()),
         (format!(r"{gfn}\shell\open\command"), None, cmd("--open")),
         (format!(r"{gfn}\shell\extract_here"), None, "Extract Here (Multi Rar)".into()),
         (format!(r"{gfn}\shell\extract_here\command"), None, cmd("--extract-here")),
@@ -665,10 +685,23 @@ pub fn register_shell_integration(install_dir: &Path) -> Result<String, std::io:
         // Non-destructive OpenWithProgids PDF handler so double-clicking / Open-With opens Multi Rar PDF Reader directly
         (r"HKCU\Software\Classes\.pdf\OpenWithProgids".into(), Some("MultiRar.PDF"), String::new()),
         (pdf.into(), None, "Multi Rar PDF Document".into()),
-        (format!(r"{pdf}\DefaultIcon"), None, icon_str.clone()),
+        (format!(r"{pdf}\DefaultIcon"), None, file_icon_str.clone()),
         (format!(r"{pdf}\shell\open"), None, "Open with Multi Rar PDF Studio".into()),
         (format!(r"{pdf}\shell\open\command"), None, cmd("--open")),
+        // Ensure Windows 11 Open-With / Applications\MultiRar.exe uses the SABLE file emblem
+        (app.into(), Some("FriendlyAppName"), "Multi Rar".into()),
+        (format!(r"{app}\DefaultIcon"), None, file_icon_str.clone()),
+        (format!(r"{app}\shell\open\command"), None, cmd("--open")),
     ];
+    if let Some(existing_pdf_cmd) = read_hkcu_string(r"Software\Classes\pdf_auto_file\shell\open\command", "") {
+        if existing_pdf_cmd.to_ascii_lowercase().contains("multirar.exe") {
+            entries.push((
+                r"HKCU\Software\Classes\pdf_auto_file\DefaultIcon".into(),
+                None,
+                file_icon_str.clone(),
+            ));
+        }
+    }
     for (root, subkey_ref) in [(star, r"*\shell\MultiRar"), (dir, r"Directory\shell\MultiRar")] {
         entries.push((root.into(), Some("MUIVerb"), "Multi Rar".into()));
         entries.push((root.into(), Some("Icon"), icon_str.clone()));
@@ -781,10 +814,17 @@ pub fn unregister_shell_integration() -> Result<String, std::io::Error> {
         r"HKCU\Software\Classes\.gfn",
         r"HKCU\Software\Classes\MultiRar.GFN",
         r"HKCU\Software\Classes\MultiRar.PDF",
+        r"HKCU\Software\Classes\Applications\MultiRar.exe",
         r"HKCU\Software\Classes\*\shell\MultiRar",
         r"HKCU\Software\Classes\Directory\shell\MultiRar",
     ] {
         let _ = run_hidden("reg", &["delete", key, "/f"], &[]);
+    }
+    if let Some(pdf_auto_icon) = read_hkcu_string(r"Software\Classes\pdf_auto_file\DefaultIcon", "") {
+        let lower = pdf_auto_icon.to_ascii_lowercase();
+        if lower.contains("multirar") || lower.contains("gfn_file_icon.ico") {
+            let _ = run_hidden("reg", &["delete", r"HKCU\Software\Classes\pdf_auto_file\DefaultIcon", "/f"], &[]);
+        }
     }
     let _ = run_hidden(
         "reg",
@@ -808,6 +848,30 @@ pub fn unregister_shell_integration() -> Result<String, std::io::Error> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn resolve_file_icon_prefers_gfn_file_icon_ico() {
+        let stamp = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        let root = std::env::temp_dir().join(format!("multirar_icon_test_{}_{}", std::process::id(), stamp));
+        let empty_dir = root.join("empty").join("bin");
+        let installed_dir = root.join("installed");
+        std::fs::create_dir_all(&empty_dir).unwrap();
+        std::fs::create_dir_all(&installed_dir).unwrap();
+
+        let fallback = resolve_file_icon_location(&empty_dir);
+        assert_eq!(fallback, format!("{},0", empty_dir.join("MultiRar.exe").display()));
+
+        let ico_path = installed_dir.join("gfn_file_icon.ico");
+        std::fs::write(&ico_path, b"ico").unwrap();
+        let resolved = resolve_file_icon_location(&installed_dir);
+        assert_eq!(resolved, format!("{},0", ico_path.display()));
+        assert!(!resolved.starts_with(r"\\?\"));
+
+        let _ = std::fs::remove_dir_all(&root);
+    }
 
     #[test]
     fn subcommands_adapt_to_gfn_vs_regular_files() {
